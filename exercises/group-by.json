@@ -1,0 +1,118 @@
+{
+  "id": "group-by",
+  "title": "Group by key",
+  "level": "intermediate",
+  "tags": [
+    "objects",
+    "reduce",
+    "generics"
+  ],
+  "summary": "Build an index of arrays from one property.",
+  "statement": "Group the items of an array by the value of one of their properties.\n\n## Signature\n\n```ts\nexport function groupBy<T>(items: T[], key: keyof T): Record<string, T[]>\n```\n\n## Rules\n\n- The key of each group is `String(item[key])`.\n- An empty array returns `{}`.\n- Do not mutate the input array.\n- The original order inside each group is preserved.\n\n## Example\n\n```ts\ngroupBy(\n  [\n    { name: 'Ana', role: 'admin' },\n    { name: 'Beto', role: 'user' },\n    { name: 'Caro', role: 'admin' },\n  ],\n  'role',\n)\n// {\n//   admin: [{ name: 'Ana', role: 'admin' }, { name: 'Caro', role: 'admin' }],\n//   user: [{ name: 'Beto', role: 'user' }],\n// }\n```\n",
+  "entry": "groupBy",
+  "starter": "export function groupBy<T>(items: T[], key: keyof T): Record<string, T[]> {\n  // TODO: group the items by the value of the key.\n  return {}\n}\n",
+  "solution": "export function groupBy<T>(items: T[], key: keyof T): Record<string, T[]> {\n  const groups: Record<string, T[]> = {}\n\n  for (const item of items) {\n    const groupKey = String(item[key])\n    const group = groups[groupKey]\n\n    if (group) {\n      group.push(item)\n    } else {\n      groups[groupKey] = [item]\n    }\n  }\n\n  return groups\n}\n",
+  "hints": [
+    "Keys in the resulting object are always strings.",
+    "A for…of loop or reduce both work; the important part is not mutating the input."
+  ],
+  "tests": [
+    {
+      "name": "groups by role",
+      "args": [
+        [
+          {
+            "name": "Ana",
+            "role": "admin"
+          },
+          {
+            "name": "Beto",
+            "role": "user"
+          },
+          {
+            "name": "Caro",
+            "role": "admin"
+          }
+        ],
+        "role"
+      ],
+      "expected": {
+        "admin": [
+          {
+            "name": "Ana",
+            "role": "admin"
+          },
+          {
+            "name": "Caro",
+            "role": "admin"
+          }
+        ],
+        "user": [
+          {
+            "name": "Beto",
+            "role": "user"
+          }
+        ]
+      }
+    },
+    {
+      "name": "turns numeric keys into strings",
+      "args": [
+        [
+          {
+            "name": "Ana",
+            "age": 30
+          },
+          {
+            "name": "Beto",
+            "age": 25
+          },
+          {
+            "name": "Caro",
+            "age": 30
+          }
+        ],
+        "age"
+      ],
+      "expected": {
+        "25": [
+          {
+            "name": "Beto",
+            "age": 25
+          }
+        ],
+        "30": [
+          {
+            "name": "Ana",
+            "age": 30
+          },
+          {
+            "name": "Caro",
+            "age": 30
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty array returns {}",
+      "args": [
+        [],
+        "role"
+      ],
+      "expected": {}
+    },
+    {
+      "name": "does not mutate the input",
+      "run": "\n        const original = [{ role: 'admin' }, { role: 'user' }]\n        groupBy(original, 'role')\n        return original\n      ",
+      "expected": [
+        {
+          "role": "admin"
+        },
+        {
+          "role": "user"
+        }
+      ]
+    }
+  ],
+  "order": 4
+}

@@ -1,0 +1,51 @@
+{
+  "id": "sequential-map",
+  "title": "Sequential map",
+  "level": "advanced",
+  "tags": [
+    "async/await",
+    "promises",
+    "ordering"
+  ],
+  "summary": "Chain promises one at a time without losing result order.",
+  "statement": "Map an array with an async function, one item at a time.\n\n## Signature\n\n```ts\nexport async function mapSequential<T, R>(\n  items: T[],\n  fn: (item: T, index: number) => Promise<R>,\n): Promise<R[]>\n```\n\n## Rules\n\n- Each call to `fn` starts only after the previous one finished.\n- The result keeps the order of `items`.\n- An empty array resolves to `[]` without calling `fn`.\n- Pass the index as the second argument to `fn`.\n\n## Example\n\n```ts\nawait mapSequential([1, 2, 3], async (n) => n * 2) // [2, 4, 6]\n```\n\n`Promise.all(items.map(fn))` starts everything in parallel and does **not**\nsatisfy the requirement.\n",
+  "entry": "mapSequential",
+  "starter": "export async function mapSequential<T, R>(\n  items: T[],\n  fn: (item: T, index: number) => Promise<R>,\n): Promise<R[]> {\n  return Promise.all(items.map(fn))\n}\n",
+  "solution": "export async function mapSequential<T, R>(\n  items: T[],\n  fn: (item: T, index: number) => Promise<R>,\n): Promise<R[]> {\n  const results: R[] = []\n\n  for (let index = 0; index < items.length; index += 1) {\n    results.push(await fn(items[index], index))\n  }\n\n  return results\n}\n",
+  "hints": [
+    "A for…of loop with await inside waits for each promise before moving on.",
+    "Promise.all starts everything at once, so completion order stops matching the array."
+  ],
+  "tests": [
+    {
+      "name": "respects completion order",
+      "run": "\n        const order = []\n        const result = await mapSequential([1, 2, 3], async (n) => {\n          await new Promise((resolve) => setTimeout(resolve, (4 - n) * 20))\n          order.push(n)\n          return n * 10\n        })\n\n        return { order, result }\n      ",
+      "expected": {
+        "order": [
+          1,
+          2,
+          3
+        ],
+        "result": [
+          10,
+          20,
+          30
+        ]
+      }
+    },
+    {
+      "name": "empty array resolves to []",
+      "run": "return await mapSequential([], async () => 1)",
+      "expected": []
+    },
+    {
+      "name": "passes the index",
+      "run": "return await mapSequential(['a', 'b'], async (item, index) => item + index)",
+      "expected": [
+        "a0",
+        "b1"
+      ]
+    }
+  ],
+  "order": 6
+}

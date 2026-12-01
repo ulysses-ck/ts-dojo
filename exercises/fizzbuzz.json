@@ -1,0 +1,74 @@
+{
+  "id": "fizzbuzz",
+  "title": "FizzBuzz",
+  "level": "beginner",
+  "tags": [
+    "strings",
+    "loops",
+    "modulo"
+  ],
+  "summary": "The interview classic: walk a sequence and transform it.",
+  "statement": "Return an array with the numbers from `1` to `n` as strings, replacing:\n\n- multiples of 3 with `\"Fizz\"`,\n- multiples of 5 with `\"Buzz\"`,\n- multiples of both with `\"FizzBuzz\"`.\n\nEvery other number is returned as a string (`\"1\"`, `\"2\"`, …).\n\n## Signature\n\n```ts\nexport function fizzbuzz(n: number): string[]\n```\n\n## Example\n\n```ts\nfizzbuzz(5) // [\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\"]\n```\n\n## Rules\n\n- `n = 0` returns an empty array.\n- No input validation needed: assume `n` is an integer greater than or equal to 0.\n",
+  "entry": "fizzbuzz",
+  "starter": "export function fizzbuzz(n: number): string[] {\n  // TODO: build the array from 1 to n.\n  return []\n}\n",
+  "solution": "export function fizzbuzz(n: number): string[] {\n  return Array.from({ length: n }, (_, index) => {\n    const value = index + 1\n    if (value % 15 === 0) return 'FizzBuzz'\n    if (value % 3 === 0) return 'Fizz'\n    if (value % 5 === 0) return 'Buzz'\n    return String(value)\n  })\n}\n",
+  "hints": [
+    "Check the multiple of 15 before the multiples of 3 and 5.",
+    "Array.from({ length: n }, (_, i) => …) saves you from writing a for loop."
+  ],
+  "tests": [
+    {
+      "name": "n = 0 returns []",
+      "args": [
+        0
+      ],
+      "expected": []
+    },
+    {
+      "name": "n = 1",
+      "args": [
+        1
+      ],
+      "expected": [
+        "1"
+      ]
+    },
+    {
+      "name": "n = 5 mixes numbers and words",
+      "args": [
+        5
+      ],
+      "expected": [
+        "1",
+        "2",
+        "Fizz",
+        "4",
+        "Buzz"
+      ]
+    },
+    {
+      "name": "n = 15 includes FizzBuzz",
+      "args": [
+        15
+      ],
+      "expected": [
+        "1",
+        "2",
+        "Fizz",
+        "4",
+        "Buzz",
+        "Fizz",
+        "7",
+        "8",
+        "Fizz",
+        "Buzz",
+        "11",
+        "Fizz",
+        "13",
+        "14",
+        "FizzBuzz"
+      ]
+    }
+  ],
+  "order": 1
+}
