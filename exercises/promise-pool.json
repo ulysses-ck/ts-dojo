@@ -1,0 +1,43 @@
+{
+  "id": "promise-pool",
+  "title": "Map with concurrency",
+  "level": "advanced",
+  "tags": ["async", "promises", "concurrency"],
+  "summary": "Run async tasks with a maximum number in flight while preserving order.",
+  "statement": "Implement `mapWithConcurrency(items, limit, mapper)`.\n\n## Signature\n\n```ts\nexport async function mapWithConcurrency<T, R>(\n  items: T[],\n  limit: number,\n  mapper: (item: T, index: number) => Promise<R>,\n): Promise<R[]>\n```\n\nApply `mapper` to every item, but never have more than `limit` calls in flight at the same time. The returned array must keep the original order, regardless of which task finishes first.\n\n## Example\n\n```ts\nawait mapWithConcurrency([30, 10, 20], 2, async (ms) => {\n  await delay(ms)\n  return ms * 2\n})\n// [60, 20, 40]\n```\n\n## Rules\n\n- `limit` is at least 1.\n- An empty list resolves to `[]` without calling `mapper`.\n- Do not use `Promise.all(items.map(mapper))`: that ignores the limit.\n",
+  "entry": "mapWithConcurrency",
+  "starter": "export async function mapWithConcurrency<T, R>(\n  items: T[],\n  limit: number,\n  mapper: (item: T, index: number) => Promise<R>,\n): Promise<R[]> {\n  // TODO: run at most `limit` mappers at the same time.\n  return Promise.all(items.map(mapper))\n}\n",
+  "solution": "export async function mapWithConcurrency<T, R>(\n  items: T[],\n  limit: number,\n  mapper: (item: T, index: number) => Promise<R>,\n): Promise<R[]> {\n  const results = new Array<R>(items.length)\n  let next = 0\n\n  const workers = Array.from(\n    { length: Math.min(Math.max(limit, 1), items.length) },\n    async () => {\n      while (true) {\n        const index = next\n        next += 1\n        if (index >= items.length) return\n        results[index] = await mapper(items[index], index)\n      }\n    },\n  )\n\n  await Promise.all(workers)\n  return results\n}\n",
+  "hints": [
+    "Start `limit` workers that pull the next index from a shared counter.",
+    "Write each result at its original index instead of pushing."
+  ],
+  "tests": [
+    {
+      "name": "preserves input order",
+      "run": "const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))\nreturn await mapWithConcurrency([30, 10, 20], 2, async (ms) => {\n  await delay(ms)\n  return ms * 2\n})",
+      "expected": [60, 20, 40]
+    },
+    {
+      "name": "never exceeds the concurrency limit",
+      "run": "let active = 0\nlet peak = 0\nconst delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))\nawait mapWithConcurrency([20, 20, 20, 20], 2, async () => {\n  active += 1\n  peak = Math.max(peak, active)\n  await delay(20)\n  active -= 1\n})\nreturn peak",
+      "expected": 2
+    },
+    {
+      "name": "empty list resolves to []",
+      "run": "return await mapWithConcurrency([], 3, async (value) => value)",
+      "expected": []
+    },
+    {
+      "name": "passes the original index",
+      "run": "return await mapWithConcurrency(['a', 'b', 'c'], 1, async (value, index) => value + index)",
+      "expected": ["a0", "b1", "c2"]
+    },
+    {
+      "name": "limit larger than the list",
+      "run": "let active = 0\nlet peak = 0\nconst delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))\nawait mapWithConcurrency([1, 2], 5, async () => {\n  active += 1\n  peak = Math.max(peak, active)\n  await delay(10)\n  active -= 1\n})\nreturn peak",
+      "expected": 2
+    }
+  ],
+  "order": 11
+}
