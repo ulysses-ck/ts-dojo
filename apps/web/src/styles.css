@@ -529,6 +529,23 @@ input {
   color: var(--text);
 }
 
+.challenge-toggle__dot {
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.challenge-toggle.is-active {
+  border-color: rgba(227, 179, 65, 0.45);
+  background: rgba(227, 179, 65, 0.12);
+  color: var(--amber);
+}
+
+.challenge-toggle.is-active .challenge-toggle__dot {
+  background: currentColor;
+}
+
 kbd {
   display: none;
   padding: 1px 5px;
@@ -981,6 +998,13 @@ kbd {
   color: var(--accent);
 }
 
+.result-hint {
+  margin: -6px 0 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
 .result-error {
   padding: 13px 14px;
   border: 1px solid rgba(255, 123, 114, 0.32);
@@ -1399,5 +1423,79 @@ kbd {
 
   .dialog-backdrop {
     padding: 12px;
+  }
+}
+
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sidebar-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+/* Solo desktop: en <=980px la sidebar ya es una barra horizontal */
+@media (min-width: 981px) {
+  .workspace-page.workspace-page--compact {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .exercise-sidebar--compact {
+    align-items: center;
+    padding-inline: 8px;
+    overflow-x: hidden;
+  }
+
+  .exercise-sidebar--compact .sidebar-top {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .exercise-sidebar--compact .sidebar-back__label,
+  .exercise-sidebar--compact .sidebar-group__title,
+  .exercise-sidebar--compact .sidebar-link__title,
+  .exercise-sidebar--compact .sidebar-link__origin {
+    display: none;
+  }
+
+  .exercise-sidebar--compact .sidebar-group + .sidebar-group {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .exercise-sidebar--compact .sidebar-link {
+    justify-content: center;
+    width: 38px;
+    padding-inline: 0;
+  }
+
+  .exercise-sidebar--compact .sidebar-link__state {
+    width: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 980px) {
+  .sidebar-toggle {
+    display: none;
   }
 }
