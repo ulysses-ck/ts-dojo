@@ -1,100 +1,203 @@
 # ts.dojo
 
-A tiny browser dojo for practicing JavaScript and TypeScript. Open an exercise, write your solution in a real editor, and run its tests without leaving the page.
+A local, full-stack TypeScript dojo. Read a short exercise, solve it in a real
+editor, and run its tests on a self-hosted execution service.
 
 ![Exercise workspace](docs/screenshot.png)
 
-> Everything runs in the browser: no account, no backend, no network round-trips.
+> Local only: one user, no accounts, no cloud. The API binds to `127.0.0.1` and
+> Docker publishes its ports on loopback as well. Do not expose this stack to a
+> network you do not control.
 
 ## What it does
 
-- **Real editor**: Monaco with TypeScript syntax highlighting, diagnostics and `Ctrl/Cmd + Enter` to run.
-- **Instant feedback**: tests execute inside a disposable Web Worker with a 4 second timeout and console capture.
-- **Persistent drafts**: your code, solved state and imported exercises survive reloads.
-- **Easy ingestion**: add an exercise as one JSON file, or paste/import it from the UI. Humans and agents use the same format.
-- **i18n ready**: every UI string goes through a typed message catalog; only English ships today.
+- **Real editor**: Monaco with TypeScript syntax highlighting, diagnostics and
+  `Ctrl/Cmd + Enter` to run.
+- **Server-side tests**: submissions are transpiled by the API and executed on
+  [Piston](https://github.com/engineer-man/piston). Tests never reach the browser.
+- **PostgreSQL catalog**: exercises are stored in PostgreSQL and exposed through
+  an [Elysia](https://elysiajs.com) API. Repository JSON files seed the database
+  once; after that the database is authoritative.
+- **Validated ingestion**: an exercise is stored only after its reference
+  solution passes every case and its starter fails at least one.
+- **Local progress**: drafts and solved flags live in `localStorage`.
+- **OpenAPI docs**: the API publishes a live document at `/openapi`.
+- **Typed end to end**: shared contracts in `@ts-dojo/shared`, Drizzle-inferred
+  table types, and Elysia request schemas that generate OpenAPI.
+- **English only**: every UI string goes through a typed message catalog.
 
 ## Stack
 
 | Layer | Choice |
 | --- | --- |
-| Routing | [TanStack Router](https://tanstack.com/router) (file-based routes) |
-| UI | React 19 + Vite |
+| Web | React 19 + Vite + [TanStack Router](https://tanstack.com/router) |
 | Editor | Monaco, bundled locally (no CDN) |
-| Test execution | TypeScript transpile + `new Function` inside a Web Worker |
-| Database | IndexedDB via [`idb`](https://github.com/jakearchibald/idb) |
-| Content | Markdown + JSON, sanitized with `marked` + DOMPurify |
+| API | Elysia on Node (`@elysiajs/node`) |
+| API docs | `@elysiajs/openapi` |
+| Database | PostgreSQL 17 via Drizzle ORM |
+| Execution | Piston, Node 20.11.1 runtime |
+| Shared contracts | `packages/shared` (`@ts-dojo/shared`) |
 | Tests | Vitest |
-
-## Quick start
-
-Requires Node.js 22+ and pnpm.
-
-```bash
-pnpm install
-pnpm dev
-```
-
-Then open the URL printed by Vite.
-
-```bash
-pnpm build      # production build into dist/
-pnpm preview    # serve the production build
-pnpm test       # unit tests + content validation
-pnpm typecheck  # tsc --noEmit
-```
-
-## How exercises work
-
-Exercises live in an IndexedDB database. On startup the app seeds the database with the JSON files in [`exercises/`](exercises/), using a content fingerprint so updated files are re-applied. Exercises imported at runtime are stored with `origin: "local"` and stay in that browser.
-
-Adding an exercise is one file:
-
-```bash
-# 1. create exercises/my-kata.json
-# 2. reload the app (the seed fingerprint changes automatically)
-# 3. pnpm test (validates the solution passes and the starter fails)
-```
-
-You can also click **Import exercise** on the catalog page, paste the same JSON, and use **Load template** to start from [`examples/exercise.example.json`](examples/exercise.example.json).
-
-The full format is documented in [`docs/AUTHORING.md`](docs/AUTHORING.md).
 
 ## Project structure
 
 ```text
-exercises/            Seed exercises (one JSON file each)
+apps/
+  web/                React SPA (Vite)
+    src/
+      routes/         TanStack Router file-based routes
+      components/     UI components
+      lib/            API client, progress, Markdown, Monaco setup
+      i18n/           Typed message catalogs (English now)
+  api/                Elysia API
+    src/
+      routes/         HTTP routes
+      db/             Drizzle schema, client, migrations, repository
+      runner/         TypeScript transpile, Piston client, orchestration
+      harness/        In-sandbox runtime (equality, throws, console capture)
+      services/       Ingestion validation
+    drizzle/          Generated SQL migrations
+packages/
+  shared/             Types and the exercise parser shared by both apps
+exercises/            Seed content, one JSON file per exercise
 examples/             Importable example exercise
-src/
-  routes/             TanStack Router file-based routes
-  components/         UI components (English names)
-  db/                 IndexedDB connection, seeding and repository
-  lib/                Runner, sandbox worker, equality, markdown, progress
-  i18n/               Typed message catalogs (English now)
 docs/                 Spec, decisions and authoring guide
+docker-compose.yml    PostgreSQL + Piston
 ```
 
-## Testing
+## Requirements
 
-`pnpm test` covers three things:
+- Node.js 22+ and pnpm 11+
+- Docker with cgroup v2 (Piston refuses to run without it)
+- About 1 GB of free memory for the Piston container
 
-1. the runner itself (equality, throws, async cases, compile errors, console capture);
-2. the database repository (seeding, import, replacement, deletion) using `fake-indexeddb`;
-3. every exercise: its reference solution must pass all tests, its starter must not, and the documented example must stay valid.
+Check cgroup v2 before starting:
 
-## Deployment
+```bash
+docker info --format '{{.CgroupVersion}}'   # must print 2
+```
 
-`pnpm build` produces a static `dist/`. Serve it from any static host with SPA fallback to `index.html`. No environment variables, server or external service is required.
+## Quick start
+
+```bash
+# 1. Local configuration
+cp .env.example .env
+
+# 2. Dependencies
+pnpm install
+
+# 3. PostgreSQL + Piston
+docker compose up -d
+
+# 4. Install the Node runtime in Piston (one time; it persists in a volume)
+curl -fsS -X POST http://127.0.0.1:2000/api/v2/packages \
+  -H 'content-type: application/json' \
+  -d '{"language":"node","version":"20.11.1"}'
+
+# 5. Create the schema and import the repository exercises once
+pnpm seed
+
+# 6. API + web dev servers
+pnpm dev
+```
+
+Open the Vite URL (normally `http://localhost:5173`). Vite proxies `/api` and
+`/openapi` to the API port from `.env`.
+
+If you change `PISTON_PORT`, use that port in the `curl` command above. Keep
+`PISTON_RUN_TIMEOUT` greater than or equal to `RUN_TIMEOUT_MS`; Piston rejects a
+run whose timeout exceeds its configured limit.
+
+### Production build
+
+```bash
+pnpm build   # builds apps/web/dist
+pnpm start   # API serves the SPA with an index.html fallback
+```
+
+Then open the API URL (`http://127.0.0.1:3001` by default).
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Runs the API and Vite together |
+| `pnpm dev:web` / `pnpm dev:api` | Runs one side only |
+| `pnpm seed` | Applies migrations and inserts missing seed exercises |
+| `pnpm db:generate` | Generates a SQL migration after a schema change |
+| `pnpm db:migrate` | Applies pending migrations without seeding |
+| `pnpm build` | Type-checks and builds the SPA |
+| `pnpm start` | Starts the API and serves the built SPA |
+| `pnpm test` | Harness and parser tests |
+| `pnpm typecheck` | Type-checks all workspace packages |
+
+## How a submission runs
+
+1. The browser sends `{ code }` to `POST /api/exercises/:id/run`.
+2. The API loads the exercise and its tests from PostgreSQL.
+3. `typescript.transpileModule` compiles the submission to CommonJS.
+4. The API wraps the compiled module and a small harness in one file. The
+   harness runs each case, compares results structurally, captures `console`,
+   and prints a marker followed by a JSON result.
+5. Piston executes that file in its Node runtime.
+6. The API parses the marker, sanitizes the payload, and returns one result per
+   case. The tests themselves are never sent to the client.
+
+Piston provides isolation and resource limits; the harness provides the exercise
+runner. Neither is a security boundary for hostile code, which is why the stack
+is local-only.
+
+## API
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | PostgreSQL and Piston reachability |
+| `GET` | `/api/exercises` | Catalog (no tests, no statements) |
+| `GET` | `/api/exercises/:id` | Workspace payload (statement, starter, hints, solution) |
+| `POST` | `/api/exercises` | Validates by execution, then stores with `origin: "custom"` |
+| `PUT` | `/api/exercises/:id` | Re-validates and updates a custom exercise |
+| `DELETE` | `/api/exercises/:id` | Deletes a custom exercise; seed rows are protected |
+| `POST` | `/api/exercises/:id/run` | Runs a submission against the stored tests |
+
+Interactive documentation is at `/openapi`; the raw OpenAPI document is at
+`/openapi/json`.
+
+## Exercise content
+
+Seed files live in [`exercises/`](exercises/). `pnpm seed` inserts any exercise
+whose id is missing and never overwrites an existing row: once imported, the
+database is the source of truth.
+
+To add or replace content afterwards, use the **Add exercise** dialog in the web
+app (or `POST /api/exercises`). Custom exercises can be edited with `PUT` and
+deleted with `DELETE`.
+
+The full format, test-case semantics and ingestion rules are in
+[`docs/AUTHORING.md`](docs/AUTHORING.md).
+
+## Tests
+
+`pnpm test` covers:
+
+1. the shared parser (normalization and validation of exercise JSON);
+2. the in-sandbox harness (structural equality, `throws`, async cases, console
+   capture, compile errors);
+3. every seed file and the documented example: the reference solution passes all
+   cases and the starter fails at least one.
+
+The database and Piston integration are exercised by the manual flow above.
 
 ## Internationalization
 
-All UI copy lives in [`src/i18n/en.ts`](src/i18n/en.ts) behind a typed `Messages` interface. To add Spanish:
+All UI copy lives in `apps/web/src/i18n/en.ts` behind a typed `Messages`
+interface. To add Spanish:
 
-1. create `src/i18n/es.ts` satisfying `Messages`;
-2. register it in `src/i18n/index.tsx` and widen `Locale`;
-3. optionally expose a picker that calls `setLocale("es")`.
+1. create `apps/web/src/i18n/es.ts` satisfying `Messages`;
+2. register it in `apps/web/src/i18n/index.tsx` and widen `Locale`;
+3. optionally expose a picker that calls `setLocale('es')`.
 
-Exercise content (statements, hints, test names) is data and stays in the language it was authored in.
+Exercise content (statements, hints, test names) is data and stays in the
+language it was authored in.
 
 ## License
 

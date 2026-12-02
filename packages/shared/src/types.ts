@@ -1,0 +1,108 @@
+export type Level = 'beginner' | 'intermediate' | 'advanced'
+
+/** Where an exercise came from. Seed rows are imported once and never edited. */
+export type ExerciseOrigin = 'seed' | 'custom'
+
+export interface TestCase {
+  /** Short, descriptive name shown in the results panel. */
+  name: string
+  /** Arguments used to call the exported function. */
+  args?: unknown[]
+  /**
+   * Alternative to `args` for cases that need their own logic (counting calls,
+   * checking async ordering, etc.). It is the body of an async function that
+   * receives `solve` and returns the actual value.
+   */
+  run?: string
+  /** Expected value, compared structurally. */
+  expected?: unknown
+  /**
+   * When the case is expected to throw. `true` accepts any error; a string
+   * requires the error message to include it.
+   */
+  throws?: true | string
+}
+
+/**
+ * Full exercise, tests and reference solution included. This is the shape
+ * stored in PostgreSQL and consumed by the runner; it is never sent to the
+ * browser whole, because tests must stay on the server.
+ */
+export interface Exercise {
+  id: string
+  title: string
+  level: Level
+  /** Runtime that executes the exercise. Only `typescript` is supported today. */
+  language: string
+  tags: string[]
+  summary: string
+  /** Markdown statement. */
+  statement: string
+  /** Name of the function the runner looks up in the user's module. */
+  entry: string
+  starter: string
+  solution?: string
+  hints: string[]
+  tests: TestCase[]
+  /** Suggested position in the catalog. */
+  order?: number
+}
+
+/** An exercise as stored by the API, including where it came from. */
+export interface ExerciseRecord extends Exercise {
+  origin: ExerciseOrigin
+}
+
+/** Catalog entry returned by `GET /api/exercises`. Tests are not included. */
+export interface ExerciseSummary {
+  id: string
+  title: string
+  level: Level
+  language: string
+  tags: string[]
+  summary: string
+  order?: number
+  origin: ExerciseOrigin
+  testCount: number
+}
+
+/** Workspace payload returned by `GET /api/exercises/:id`. No tests. */
+export interface ExerciseDetail extends ExerciseSummary {
+  statement: string
+  entry: string
+  starter: string
+  solution?: string
+  hints: string[]
+}
+
+export interface CaseResult {
+  name: string
+  status: 'pass' | 'fail' | 'error'
+  durationMs: number
+  expected?: string
+  received?: string
+  message?: string
+}
+
+export interface RunResult {
+  kind: 'ok' | 'compile-error' | 'timeout' | 'worker-error'
+  cases: CaseResult[]
+  logs: string[]
+  durationMs: number
+  error?: string
+}
+
+export interface RunRequest {
+  code: string
+}
+
+export interface ApiError {
+  error: string
+  details?: string[]
+}
+
+export interface HealthResponse {
+  status: 'ok' | 'degraded'
+  database: 'ok' | 'unavailable'
+  piston: 'ok' | 'unavailable'
+}

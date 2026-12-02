@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dojo_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dojo_password}
+      POSTGRES_DB: ${POSTGRES_DB:-ts_dojo}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER:-dojo_user} -d ${POSTGRES_DB:-ts_dojo}
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  piston:
+    image: ghcr.io/engineer-man/piston
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "127.0.0.1:${PISTON_PORT:-2000}:2000"
+    volumes:
+      - piston_packages:/piston/packages
+    tmpfs:
+      - /tmp:exec
+    environment:
+      PISTON_OUTPUT_MAX_SIZE: ${PISTON_OUTPUT_MAX_SIZE:-262144}
+      PISTON_RUN_TIMEOUT: ${PISTON_RUN_TIMEOUT:-5000}
+
+volumes:
+  pg_data:
+  piston_packages:

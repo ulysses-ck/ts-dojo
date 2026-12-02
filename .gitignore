@@ -1,6 +1,8 @@
 node_modules
 dist
 dist-ssr
+.output
+.tanstack
 *.local
 .env
 .env.*
@@ -8,3 +10,4 @@ dist-ssr
 .DS_Store
 coverage
 *.tsbuildinfo
+.superpowers

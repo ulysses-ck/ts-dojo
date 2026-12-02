@@ -1,30 +1,39 @@
 # Authoring exercises
 
-An exercise is a single JSON file. The same format works for both ingestion paths:
+An exercise is a single JSON document. The same format works for both ingestion
+paths:
 
-- **Repository content**: drop the file in `exercises/` and reload. The app seeds IndexedDB on startup; no index or config file to edit.
-- **Runtime import**: use **Import exercise** on the catalog page and paste the JSON (or pick the file). It is validated and stored in that browser only.
+- **Seed content**: put the file in `exercises/` and run `pnpm seed`. Missing ids
+  are inserted; existing rows are never overwritten.
+- **Runtime import**: use **Add exercise** on the catalog page, or call
+  `POST /api/exercises`. The API validates it by execution and stores it in
+  PostgreSQL with `origin: "custom"`.
 
-Start from [`examples/exercise.example.json`](../examples/exercise.example.json) — the dialog's **Load template** button uses exactly that file.
+Start from [`examples/exercise.example.json`](../examples/exercise.example.json)
+— the dialog's **Load template** button uses exactly that file.
 
 ## Shape
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `id` | string | yes | Lowercase letters, digits and dashes; also the URL segment (`/exercises/<id>`). |
+| `id` | string | yes | Lowercase letters, digits and dashes; primary key and URL segment. |
 | `title` | string | yes | Shown in the catalog and workspace. |
 | `level` | `beginner` \| `intermediate` \| `advanced` | no | Defaults to `beginner`. |
+| `language` | string | no | Runtime id; defaults to `typescript`. Only TypeScript is supported. |
 | `tags` | string[] | no | Short labels, not translated. |
 | `summary` | string | no | One line shown under the title. |
 | `statement` | string | yes | Markdown. Rendered and sanitized in the workspace. |
 | `entry` | string | yes | Exported function name the runner calls; valid JS identifier. |
-| `starter` | string | yes | TypeScript source loaded into the editor. |
-| `solution` | string | no | Enables the **Solution** button and lets `pnpm test` verify the exercise. |
+| `starter` | string | yes | TypeScript source loaded into the editor. Must fail at least one case. |
+| `solution` | string | yes | Reference solution used by the ingestion gate. Must pass every case. |
 | `hints` | string[] | no | Rendered inside a collapsible section. |
 | `tests` | TestCase[] | yes | 1–100 cases. |
-| `order` | number | no | Sort hint; built-in exercises use 1…N, imports land after. |
+| `order` | number | no | Sort hint; seed exercises use 1…N, imports land last. |
 
-### Test cases
+The seed parser applies defaults, so `language` becomes `typescript`, `level`
+becomes `beginner`, and `tags`/`hints`/`summary` become empty values when omitted.
+
+## Test cases
 
 ```jsonc
 // 1. Call with JSON arguments and compare structurally.
@@ -43,14 +52,32 @@ Start from [`examples/exercise.example.json`](../examples/exercise.example.json)
 
 Rules enforced by the runner:
 
-- The solution is transpiled to CommonJS; write normal TypeScript (`export function name(...)`), no imports.
-- `args` must be JSON-serializable; functions cannot cross the worker boundary — use `run` instead.
-- `run` is the body of an async function, so top-level `await` works. Both `solve` and the `entry` name are available. Its return value is compared with `expected`.
-- Omit `expected` to accept `undefined`; JSON cannot express `undefined`, so a case with no `expected` expects `undefined`.
-- Every run has a 4 second budget. Infinite loops produce a timeout, not a frozen page.
-- `console.*` output is captured and displayed; it does not affect pass/fail.
+- The solution is transpiled to CommonJS; write normal TypeScript
+  (`export function name(...)`), no imports.
+- `args` must be JSON-serializable; functions cannot cross the API boundary — use
+  `run` instead.
+- `run` is the body of an async function, so top-level `await` works. Both
+  `solve` and the entry name are available. Its return value is compared with
+  `expected`.
+- Omit `expected` to accept `undefined`; JSON cannot express `undefined`.
+- Each run has a budget of `RUN_TIMEOUT_MS` (5000 ms by default). Keep
+  `PISTON_RUN_TIMEOUT` at least as large.
+- `console.*` output is captured (last 200 lines) and shown separately. It does
+  not affect pass/fail.
+- Tests execute on Piston, not in the browser.
 
-## Workflow: add a repository exercise
+## Ingestion gate
+
+`POST /api/exercises` and `PUT /api/exercises/:id` reject the exercise unless:
+
+1. the payload is a valid exercise (parser and language check);
+2. the reference solution passes every test case;
+3. the starter fails at least one test case.
+
+Rejections return `400` with one detail line per failing case. A duplicate id
+returns `409`; seed rows return `403` for edits and deletes.
+
+## Workflow: add a seed exercise
 
 ```bash
 # 1. Create the file (copy the example and edit)
@@ -59,39 +86,49 @@ cp examples/exercise.example.json exercises/my-kata.json
 # 2. Validate content and runner behavior
 pnpm test
 
-# 3. Check types and the app build
+# 3. Check types and the web build
 pnpm typecheck
 pnpm build
 
-# 4. Reload the app: the seed fingerprint changed, so the exercise is upserted
-pnpm dev
+# 4. Import missing rows
+pnpm seed
 ```
 
-The test suite asserts, for every seed file, that:
+`pnpm seed` applies migrations and inserts only ids that are not already in the
+database. Once a seed row exists, the database is authoritative: editing the JSON
+does not update that row. To replace it locally, either create a custom exercise
+through the API, or reset the volumes and seed again:
 
-- the JSON parses into a valid exercise;
-- the reference solution passes all cases;
-- the starter fails at least one case (so the exercise is not already solved).
+```bash
+docker compose down -v
+docker compose up -d
+pnpm seed
+```
 
-If any of those fail, fix the content before committing.
+The `-v` flag destroys the local database. Use it only while developing content.
 
 ## Workflow: import at runtime
 
-1. Open `/exercises` and click **Import exercise**.
+1. Open `/exercises` and click **Add exercise**.
 2. Paste JSON or choose a file (max 256 KB).
-3. Click **Import**. The exercise is validated, stored in IndexedDB with `origin: "local"`, and opened.
+3. Click **Validate and add**. The API runs the gate, stores the exercise with
+   `origin: "custom"`, and opens it.
 
-Re-importing the same `id` replaces the previous local copy; ids that collide with repository exercises are rejected. Delete an imported exercise with the `×` button on its catalog card.
+Custom exercises can be updated with `PUT /api/exercises/:id` (same gate) and
+deleted with `DELETE /api/exercises/:id`. The current UI supports creating and
+deleting; editing is available through the API and can be added to the dialog
+later.
 
 ## Checklist for agents
 
-- [ ] `id` is a new slug that does not collide with `exercises/*.json` or a previous import.
+- [ ] `id` is a new slug that does not collide with `exercises/*.json` or an
+      existing custom exercise.
 - [ ] `entry` matches the exported function in `starter` and `solution`.
 - [ ] `starter` fails at least one case; `solution` passes every case.
 - [ ] Test names are short and describe the behavior, not the implementation.
 - [ ] Cases cover boundary values (empty input, zero, negatives, duplicates).
 - [ ] `statement` explains the signature, the rules and one example.
-- [ ] `pnpm test` and `pnpm typecheck` pass.
+- [ ] `pnpm test`, `pnpm typecheck`, `pnpm build` and `pnpm seed` pass.
 - [ ] No machine-specific paths, secrets or environment details are committed.
 
 ## Common pitfalls
@@ -99,7 +136,9 @@ Re-importing the same `id` replaces the previous local copy; ids that collide wi
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | `Could not find the exported function "x"` | `entry` mismatch, or the function is not exported | Export the function with the exact name in `entry`. |
-| Case fails with a `ReferenceError` in `run` | Wrong function name or helper not defined | Use `solve(...)` or the `entry` name; define helpers inside `run`. |
-| `args` case receives unexpected values | Arguments are structured-cloned JSON | Keep them plain data; use `run` for callbacks. |
-| Exercise never appears | Invalid JSON or a validation error | Check the browser console and run `pnpm test`. |
-| Seed changes do not apply | Fingerprint unchanged (identical content) or storage blocked | Edit content, reload; check storage permissions. |
+| Case fails with a `ReferenceError` in `run` | Wrong function name or helper not defined | Use `solve(...)` or the entry name; define helpers inside `run`. |
+| `args` case receives unexpected values | Arguments are plain JSON | Keep them plain data; use `run` for callbacks. |
+| Exercise never appears after `pnpm seed` | A row with that id already exists | Seed inserts missing ids only; use a new id or reset the local volumes. |
+| `run_timeout cannot exceed the configured limit` | `RUN_TIMEOUT_MS` is larger than `PISTON_RUN_TIMEOUT` | Raise `PISTON_RUN_TIMEOUT` and recreate the Piston container. |
+| The sandbox result could not be read | The program exceeded the output limit | Raise `PISTON_OUTPUT_MAX_SIZE`, or reduce console noise. |
+| Exercise is rejected with "starter already passes" | The starter returns the right values | Leave a meaningful unimplemented path in the starter. |

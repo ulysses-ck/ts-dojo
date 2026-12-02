@@ -1,0 +1,168 @@
+import { Elysia } from 'elysia'
+import { parseExercise } from '@ts-dojo/shared'
+import type { ExerciseRecord } from '@ts-dojo/shared'
+import {
+  createExercise,
+  deleteExercise,
+  getExerciseDetail,
+  getExerciseRecord,
+  listExerciseSummaries,
+  updateExercise,
+} from '../db/exercises'
+import { badRequest, forbidden, notFound } from '../errors'
+import { SUPPORTED_LANGUAGES } from '../runner/languages'
+import { runExercise } from '../runner/run-exercise'
+import { exerciseBodySchema, idParamsSchema, runBodySchema } from '../schemas/exercise'
+import { validateExercise } from '../services/validate-exercise'
+
+export const exerciseRoutes = new Elysia({ prefix: '/api' })
+  .get('/exercises', () => listExerciseSummaries(), {
+    detail: {
+      tags: ['exercises'],
+      summary: 'List exercises',
+      description: 'Returns the catalog without tests or reference solutions.',
+    },
+  })
+  .get(
+    '/exercises/:id',
+    async ({ params }) => {
+      const exercise = await getExerciseDetail(params.id)
+      if (!exercise) throw notFound(`The exercise "${params.id}" does not exist.`)
+      return exercise
+    },
+    {
+      params: idParamsSchema,
+      detail: {
+        tags: ['exercises'],
+        summary: 'Get an exercise',
+        description: 'Returns the statement, starter code and hints. Tests stay on the server.',
+      },
+    },
+  )
+  .post(
+    '/exercises',
+    async ({ body, set }) => {
+      const exercise = parseBody(body)
+      assertSupportedLanguage(exercise.language)
+      await validateExercise(exercise)
+
+      const record = await createExercise({ ...exercise, origin: 'custom' })
+      set.status = 201
+      return summarize(record)
+    },
+    {
+      body: exerciseBodySchema,
+      detail: {
+        tags: ['exercises'],
+        summary: 'Create an exercise',
+        description:
+          'Validates the payload, runs the reference solution (must pass every case) and the starter (must fail at least one), then stores it with origin "custom".',
+      },
+    },
+  )
+  .put(
+    '/exercises/:id',
+    async ({ params, body }) => {
+      const existing = await getExerciseRecord(params.id)
+      if (!existing) throw notFound(`The exercise "${params.id}" does not exist.`)
+      if (existing.origin === 'seed') {
+        throw forbidden('Seed exercises cannot be edited. Create a custom exercise instead.')
+      }
+
+      const exercise = parseBody(body)
+      if (exercise.id !== params.id) throw badRequest('The "id" field cannot be changed.')
+      assertSupportedLanguage(exercise.language)
+      await validateExercise(exercise)
+
+      const record = await updateExercise({ ...exercise, origin: 'custom' })
+      return summarize(record)
+    },
+    {
+      params: idParamsSchema,
+      body: exerciseBodySchema,
+      detail: {
+        tags: ['exercises'],
+        summary: 'Update a custom exercise',
+        description: 'Re-validates the exercise with the same ingestion gate as creation.',
+      },
+    },
+  )
+  .delete(
+    '/exercises/:id',
+    async ({ params, set }) => {
+      const existing = await getExerciseRecord(params.id)
+      if (!existing) throw notFound(`The exercise "${params.id}" does not exist.`)
+      if (existing.origin === 'seed') throw forbidden('Seed exercises cannot be deleted.')
+
+      await deleteExercise(params.id)
+      set.status = 204
+      return new Response(null, { status: 204 })
+    },
+    {
+      params: idParamsSchema,
+      detail: {
+        tags: ['exercises'],
+        summary: 'Delete a custom exercise',
+      },
+    },
+  )
+  .post(
+    '/exercises/:id/run',
+    async ({ params, body }) => {
+      const exercise = await getExerciseRecord(params.id)
+      if (!exercise) throw notFound(`The exercise "${params.id}" does not exist.`)
+
+      return runExercise(
+        { language: exercise.language, entry: exercise.entry, tests: exercise.tests },
+        body.code,
+      )
+    },
+    {
+      params: idParamsSchema,
+      body: runBodySchema,
+      detail: {
+        tags: ['exercises'],
+        summary: 'Run a submission',
+        description:
+          'Executes submitted code against the stored tests on Piston and returns one result per case. Tests are never sent to the client.',
+      },
+    },
+  )
+
+function parseBody(body: unknown) {
+  try {
+    return parseExercise(body)
+  } catch (error) {
+    throw badRequest(
+      'The exercise is invalid.',
+      [error instanceof Error ? error.message : String(error)],
+    )
+  }
+}
+
+function assertSupportedLanguage(language: string): void {
+  if (!SUPPORTED_LANGUAGES.includes(language)) {
+    throw badRequest(`The language "${language}" is not supported.`, [
+      `Available languages: ${SUPPORTED_LANGUAGES.join(', ')}.`,
+    ])
+  }
+}
+
+function summarize(record: ExerciseRecord) {
+  return {
+    id: record.id,
+    title: record.title,
+    level: record.level,
+    language: record.language,
+    tags: record.tags,
+    summary: record.summary,
+    ...(record.order === undefined ? {} : { order: record.order }),
+    origin: record.origin,
+    testCount: record.tests.length,
+    statement: record.statement,
+    entry: record.entry,
+    starter: record.starter,
+    ...(record.solution === undefined ? {} : { solution: record.solution }),
+    hints: record.hints,
+  }
+}
