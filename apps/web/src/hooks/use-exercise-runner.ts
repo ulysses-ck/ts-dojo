@@ -8,6 +8,8 @@ interface UseExerciseRunnerArgs {
   exercise: ExerciseDetail
   code: string
   challengeActive: boolean
+  /** Called when a run starts, including runs triggered by the keyboard shortcut. */
+  onRunStart?: () => void
 }
 
 /**
@@ -18,18 +20,22 @@ export function useExerciseRunner({
   exercise,
   code,
   challengeActive,
+  onRunStart,
 }: UseExerciseRunnerArgs) {
   const router = useRouter()
   const [result, setResult] = useState<RunResult | null>(null)
   const [isRunning, setIsRunning] = useState(false)
   const isRunningRef = useRef(false)
   const codeRef = useRef(code)
+  const onRunStartRef = useRef(onRunStart)
   codeRef.current = code
+  onRunStartRef.current = onRunStart
 
   const runTests = useCallback(async () => {
     if (isRunningRef.current) return
     isRunningRef.current = true
     setIsRunning(true)
+    onRunStartRef.current?.()
 
     try {
       const next = await runExerciseCode(exercise.id, codeRef.current, challengeActive)
