@@ -53,8 +53,9 @@ export function listExercises(): Promise<ExerciseSummary[]> {
   return request<ExerciseSummary[]>('/api/exercises')
 }
 
-export function getExercise(id: string): Promise<ExerciseDetail> {
-  return request<ExerciseDetail>(`/api/exercises/${encodeURIComponent(id)}`)
+export function getExercise(id: string, challenge = false): Promise<ExerciseDetail> {
+  const query = challenge ? '?challenge=true' : ''
+  return request<ExerciseDetail>(`/api/exercises/${encodeURIComponent(id)}${query}`)
 }
 
 export function createExercise(input: unknown): Promise<ExerciseDetail> {
@@ -68,9 +69,13 @@ export function deleteExercise(id: string): Promise<void> {
   return request<void>(`/api/exercises/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
-export function runExerciseCode(id: string, code: string): Promise<RunResult> {
+export function runExerciseCode(
+  id: string,
+  code: string,
+  challenge = false,
+): Promise<RunResult> {
   return request<RunResult>(`/api/exercises/${encodeURIComponent(id)}/run`, {
     method: 'POST',
-    body: JSON.stringify({ code }),
+    body: JSON.stringify({ code, ...(challenge ? { challenge: true } : {}) }),
   })
 }

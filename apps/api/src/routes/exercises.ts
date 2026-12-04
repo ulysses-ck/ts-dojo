@@ -12,7 +12,13 @@ import {
 import { badRequest, forbidden, notFound } from '../errors'
 import { SUPPORTED_LANGUAGES } from '../runner/languages'
 import { runExercise } from '../runner/run-exercise'
-import { exerciseBodySchema, idParamsSchema, runBodySchema } from '../schemas/exercise'
+import {
+  detailQuerySchema,
+  exerciseBodySchema,
+  idParamsSchema,
+  runBodySchema,
+} from '../schemas/exercise'
+import { applyChallenge } from '../services/challenge'
 import { validateExercise } from '../services/validate-exercise'
 
 export const exerciseRoutes = new Elysia({ prefix: '/api' })
@@ -25,17 +31,23 @@ export const exerciseRoutes = new Elysia({ prefix: '/api' })
   })
   .get(
     '/exercises/:id',
-    async ({ params }) => {
+    async ({ params, query }) => {
       const exercise = await getExerciseDetail(params.id)
       if (!exercise) throw notFound(`The exercise "${params.id}" does not exist.`)
-      return exercise
+
+      if (!query.challenge) return exercise
+
+      const { solution: _solution, ...detail } = exercise
+      return detail
     },
     {
       params: idParamsSchema,
+      query: detailQuerySchema,
       detail: {
         tags: ['exercises'],
         summary: 'Get an exercise',
-        description: 'Returns the statement, starter code and hints. Tests stay on the server.',
+        description:
+          'Returns the statement, starter code and hints. Tests stay on the server. With challenge=true the reference solution is omitted.',
       },
     },
   )
@@ -112,10 +124,12 @@ export const exerciseRoutes = new Elysia({ prefix: '/api' })
       const exercise = await getExerciseRecord(params.id)
       if (!exercise) throw notFound(`The exercise "${params.id}" does not exist.`)
 
-      return runExercise(
+      const result = await runExercise(
         { language: exercise.language, entry: exercise.entry, tests: exercise.tests },
         body.code,
       )
+
+      return body.challenge ? applyChallenge(result) : result
     },
     {
       params: idParamsSchema,
@@ -124,7 +138,7 @@ export const exerciseRoutes = new Elysia({ prefix: '/api' })
         tags: ['exercises'],
         summary: 'Run a submission',
         description:
-          'Executes submitted code against the stored tests on Piston and returns one result per case. Tests are never sent to the client.',
+          'Executes submitted code against the stored tests on Piston and returns one result per case. Tests are never sent to the client. With challenge=true, test details are hidden until every case passes.',
       },
     },
   )

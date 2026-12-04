@@ -5,9 +5,10 @@ interface ResultsPanelProps {
   result: RunResult | null
   isRunning: boolean
   totalTests: number
+  challenge: boolean
 }
 
-export function ResultsPanel({ result, isRunning, totalTests }: ResultsPanelProps) {
+export function ResultsPanel({ result, isRunning, totalTests, challenge }: ResultsPanelProps) {
   const { t } = useI18n()
   const passed = result?.cases.filter((test) => test.status === 'pass').length ?? 0
 
@@ -31,7 +32,7 @@ export function ResultsPanel({ result, isRunning, totalTests }: ResultsPanelProp
         ) : !result ? (
           <p className="results__placeholder">{t.results.idle}</p>
         ) : (
-          <ResultContent result={result} />
+          <ResultContent result={result} challenge={challenge} />
         )}
 
         {!isRunning && result && (
@@ -49,7 +50,7 @@ export function ResultsPanel({ result, isRunning, totalTests }: ResultsPanelProp
   )
 }
 
-function ResultContent({ result }: { result: RunResult }) {
+function ResultContent({ result, challenge }: { result: RunResult; challenge: boolean }) {
   const { t } = useI18n()
 
   if (result.kind !== 'ok') {
@@ -77,16 +78,21 @@ function ResultContent({ result }: { result: RunResult }) {
         {allPassed ? t.results.allPassed : t.results.someFailed}
       </p>
 
+      {challenge && !result.revealed && (
+        <p className="result-hint">{t.results.challengeHidden}</p>
+      )}
+      {result.revealed && <p className="result-hint">{t.results.challengeRevealed}</p>}
+
       <ul className="case-list">
-        {result.cases.map((test) => (
-          <CaseRow key={test.name} test={test} />
+        {result.cases.map((test, index) => (
+          <CaseRow key={`${index}-${test.name ?? 'hidden'}`} test={test} index={index} />
         ))}
       </ul>
     </>
   )
 }
 
-function CaseRow({ test }: { test: CaseResult }) {
+function CaseRow({ test, index }: { test: CaseResult; index: number }) {
   const { t } = useI18n()
   const label = t.results[test.status]
 
@@ -98,7 +104,7 @@ function CaseRow({ test }: { test: CaseResult }) {
 
       <div className="case__content">
         <div className="case__top">
-          <span className="case__name">{test.name}</span>
+          <span className="case__name">{test.name ?? t.results.testNumber(index + 1)}</span>
           <span className="case__time">{t.results.duration(test.durationMs)}</span>
         </div>
         <span className="sr-only">{label}</span>

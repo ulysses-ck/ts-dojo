@@ -66,6 +66,11 @@ Rules enforced by the runner:
   not affect pass/fail.
 - Tests execute on Piston, not in the browser.
 
+`name` is shown in normal mode and is the main clue a learner gets after a run,
+so write it as a short behaviour description. In Challenge mode the API replaces
+it with a generic `Test N` label and hides `expected`/`received` until every
+case passes; see `docs/CHALLENGE-MODE.md`.
+
 ## Ingestion gate
 
 `POST /api/exercises` and `PUT /api/exercises/:id` reject the exercise unless:

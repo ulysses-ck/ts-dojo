@@ -137,13 +137,18 @@ Schema changes are committed as generated SQL migrations in
 - Layout: exercise navigation, collapsible statement with hints, editor and
   results panel.
 - Actions: run tests, reset to starter (confirm), reveal reference solution
-  (confirm, disabled when absent).
+  (confirm, disabled when absent), toggle Challenge mode.
 - `Ctrl/Cmd + Enter` runs the tests.
 - The editor restores the last draft for that exercise, otherwise the starter.
 - Results show status per case, duration, expected/received values when relevant,
   console output and non-OK states (compile error, timeout, sandbox error).
 - Reaching all passing tests marks the exercise as solved. Solved status is
   sticky until progress is cleared.
+- Challenge mode is a per-exercise blind solve: while it is on and the exercise
+  is unsolved, the API omits the reference solution and the run response omits
+  test names, expected/received values and value-mismatch messages. Statement
+  and hints stay visible. Passing every case reveals the details and the
+  solution permanently. See `docs/CHALLENGE-MODE.md`.
 
 ### 7.3 Ingestion
 
@@ -180,7 +185,8 @@ Rejections return `400` with details. Duplicate ids return `409`. Seed rows retu
 - The harness prints a marker followed by a JSON result. The API parses and
   sanitizes it before responding.
 - Supported result kinds: `ok`, `compile-error`, `timeout`, `worker-error`.
-- Tests are always loaded from PostgreSQL. The run endpoint accepts only `code`.
+- Tests are always loaded from PostgreSQL. The run endpoint accepts `code` and
+  an optional `challenge` flag; the flag only controls what is returned.
 
 #### Test-case semantics
 
@@ -199,8 +205,10 @@ Rejections return `400` with details. Duplicate ids return `409`. Seed rows retu
 ### 7.5 Persistence
 
 - Exercise content lives only in PostgreSQL.
-- Drafts and solved state live in `localStorage` under
-  `ts-dojo:progress:v1`, read through `useSyncExternalStore`.
+- Drafts, solved state and the per-exercise Challenge flag live in
+  `localStorage` under `ts-dojo:progress:v1`, read through
+  `useSyncExternalStore`. The flag is browser state, not exercise content, so it
+  never goes to PostgreSQL.
 - Deleting a custom exercise clears its local draft and solved state.
 - The selected locale, if a second locale is added, follows the same local
   preference pattern.
@@ -211,7 +219,7 @@ Rejections return `400` with details. Duplicate ids return `409`. Seed rows retu
 | --- | --- | --- |
 | `GET` | `/api/health` | `{ status, database, piston }` |
 | `GET` | `/api/exercises` | `ExerciseSummary[]` |
-| `GET` | `/api/exercises/:id` | `ExerciseDetail` (no tests) |
+| `GET` | `/api/exercises/:id` | `ExerciseDetail` (no tests); `?challenge=true` also omits `solution` |
 | `POST` | `/api/exercises` | `ExerciseDetail`, `201` |
 | `PUT` | `/api/exercises/:id` | `ExerciseDetail` |
 | `DELETE` | `/api/exercises/:id` | `204` |
@@ -221,7 +229,12 @@ Rejections return `400` with details. Duplicate ids return `409`. Seed rows retu
 
 - `ExerciseSummary` contains catalog fields, `origin` and `testCount`.
 - `ExerciseDetail` adds `statement`, `entry`, `starter`, optional `solution` and
-  `hints`. It never contains `tests`.
+  `hints`. It never contains `tests`. `solution` is absent when the request uses
+  `challenge=true`.
+- `POST /api/exercises/:id/run` accepts `{ code, challenge? }`. A challenge run
+  returns cases with only `status` and `durationMs` (plus the submitted code's
+  own `message` for `error` cases). A run that passes every case is returned in
+  full with `revealed: true`.
 - Errors use `{ error: string, details?: string[] }` with appropriate status
   codes (`400`, `403`, `404`, `409`, `502`).
 - Elysia request schemas (TypeBox) generate the OpenAPI request bodies. There is

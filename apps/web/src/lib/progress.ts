@@ -6,6 +6,8 @@ const CHANGE_EVENT = 'ts-dojo:progress-change'
 export interface ExerciseProgress {
   code: string | null
   solved: boolean
+  /** Challenge mode hides test details and the solution until the exercise is solved. */
+  challenge?: boolean
   updatedAt: number
 }
 
@@ -65,6 +67,14 @@ export function markSolved(id: string, solved: boolean): void {
   const previous = map[id] ?? { code: null, solved: false, updatedAt: 0 }
   if (previous.solved === solved) return
   map[id] = { ...previous, solved, updatedAt: Date.now() }
+  commit(map)
+}
+
+export function setChallenge(id: string, challenge: boolean): void {
+  const map = getProgress()
+  const previous = map[id] ?? { code: null, solved: false, updatedAt: 0 }
+  if (Boolean(previous.challenge) === challenge) return
+  map[id] = { ...previous, challenge, updatedAt: Date.now() }
   commit(map)
 }
 

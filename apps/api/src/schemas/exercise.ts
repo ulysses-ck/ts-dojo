@@ -49,6 +49,17 @@ export type ExerciseBody = typeof exerciseBodySchema.static
 
 export const runBodySchema = t.Object({
   code: t.String({ minLength: 1, maxLength: 100_000 }),
+  challenge: t.Optional(
+    t.Boolean({ description: 'Hide test details until every case passes.' }),
+  ),
+})
+
+export const detailQuerySchema = t.Object({
+  challenge: t.Optional(
+    t.BooleanString({
+      description: 'Omit the reference solution so the exercise can be solved blind.',
+    }),
+  ),
 })
 
 export const idParamsSchema = t.Object({ id: t.String({ minLength: 1 }) })

@@ -76,7 +76,11 @@ export interface ExerciseDetail extends ExerciseSummary {
 }
 
 export interface CaseResult {
-  name: string
+  /**
+   * Case name. Absent in a challenge run until every case passes, so the
+   * client renders a generic label instead.
+   */
+  name?: string
   status: 'pass' | 'fail' | 'error'
   durationMs: number
   expected?: string
@@ -90,10 +94,14 @@ export interface RunResult {
   logs: string[]
   durationMs: number
   error?: string
+  /** A challenge run passed every case, so the details were revealed. */
+  revealed?: boolean
 }
 
 export interface RunRequest {
   code: string
+  /** Hide test details until every case passes. */
+  challenge?: boolean
 }
 
 export interface ApiError {

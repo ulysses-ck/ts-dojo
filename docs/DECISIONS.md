@@ -338,3 +338,40 @@ do not add authentication. Treat Piston and PostgreSQL as local services.
 
 **Alternatives.** Adding auth now (unused complexity); binding to all interfaces
 (invites arbitrary code execution from the network).
+
+## ADR-017 — Challenge mode hides test details on the server
+
+**Status:** accepted · 2026-12-04
+
+**Context.** The workspace is a practice tool, but the normal run response
+returns each case's name, expected value and received value, and the detail
+endpoint returns the reference solution. A person who wants to solve an exercise
+blind can read those values instead of thinking. Hiding them only in the UI
+would be cosmetic: the payload is visible in DevTools.
+
+**Decision.** Add a per-exercise Challenge flag stored in `localStorage`. While
+the flag is on and the exercise is unsolved, the client asks the API for the
+detail with `challenge=true` and sends `challenge: true` when running. The API
+then omits `solution` and rebuilds every failed case with only `status` and
+`durationMs`. A run that passes every case is the reveal point: it is returned
+in full with `revealed: true`, the client marks the exercise solved and refetches
+the detail without the flag.
+
+**Consequences.**
+
+- The database and the ingestion gate are unchanged; the flag is browser state.
+- The server enforces the hiding for the normal client path, but a determined
+  user can still call the API without the flag. This is an honor-system feature,
+  not an assessment mechanism.
+- `CaseResult.name` becomes optional, so the client must render a generic label
+  when the server omits it.
+- Sanitization keeps only an allow-list of fields, so new test metadata does not
+  leak by default.
+- Non-`ok` results (compile error, timeout, sandbox error) are not sanitized:
+  they describe the submission, not the tests.
+
+**Alternatives.** UI-only hiding (leaks in the network response); storing the
+flag in PostgreSQL (adds a migration and a write path for a local preference);
+hiding the statement or hints too (they are part of the problem, not the tests);
+a separate hidden-test suite (much larger change, not needed for a single-user
+dojo).
