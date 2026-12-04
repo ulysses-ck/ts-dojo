@@ -19,23 +19,38 @@ export function StatementPanel({ exercise, isOpen, onToggle }: StatementPanelPro
 
   return (
     <section className={`${styles.statement}${isOpen ? ` ${styles.isOpen}` : ''}`}>
-      <header className={styles.header}>
-        <div className={styles.heading}>
-          <div className={styles.badges}>
-            <LevelBadge level={exercise.level} />
-            {exercise.origin === 'custom' && (
-              <Tag tone="local">{t.home.custom}</Tag>
-            )}
-            <Tag>{t.home.testCount(exercise.testCount)}</Tag>
+      {isOpen ? (
+        <header className={styles.header}>
+          <div className={styles.heading}>
+            <div className={styles.badges}>
+              <LevelBadge level={exercise.level} />
+              {exercise.origin === 'custom' && (
+                <Tag tone="local">{t.home.custom}</Tag>
+              )}
+              <Tag>{t.home.testCount(exercise.testCount)}</Tag>
+            </div>
+            <h1 className={styles.title}>{exercise.title}</h1>
+            <p className={styles.summary}>{exercise.summary}</p>
           </div>
-          <h1 className={styles.title}>{exercise.title}</h1>
-          <p className={styles.summary}>{exercise.summary}</p>
-        </div>
 
-        <Button variant="ghost" onClick={onToggle}>
-          {isOpen ? t.exercise.hideStatement : t.exercise.showStatement}
-        </Button>
-      </header>
+          <Button variant="ghost" onClick={onToggle}>
+            {t.exercise.hideStatement}
+          </Button>
+        </header>
+      ) : (
+        <header className={styles.compactHeader}>
+          <div className={styles.compactLeft}>
+            <LevelBadge level={exercise.level} />
+            <h1 className={styles.compactTitle} title={exercise.title}>
+              {exercise.title}
+            </h1>
+          </div>
+
+          <Button variant="ghost" onClick={onToggle}>
+            {t.exercise.showStatement}
+          </Button>
+        </header>
+      )}
 
       {isOpen && (
         <div className={styles.body}>
