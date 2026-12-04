@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { I18nProvider } from './i18n'
 import { routeTree } from './routeTree.gen'
-import './styles.css'
+import './styles/global.css'
 
 const router = createRouter({
   routeTree,

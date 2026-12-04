@@ -1,0 +1,27 @@
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 220px;
+}
+
+.bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-strong), var(--accent));
+  transition: width 300ms ease;
+}
+
+.label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}

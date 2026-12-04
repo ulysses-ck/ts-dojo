@@ -34,6 +34,8 @@ export const en = {
   },
   exercise: {
     back: 'All exercises',
+    expandList: 'Expand exercise list',
+    collapseList: 'Collapse exercise list',
     run: 'Run tests',
     running: 'Running…',
     reset: 'Reset',

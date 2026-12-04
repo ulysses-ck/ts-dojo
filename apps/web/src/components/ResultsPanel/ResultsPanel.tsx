@@ -1,5 +1,13 @@
-import { useI18n } from '../i18n'
 import type { CaseResult, RunResult } from '@ts-dojo/shared'
+import { useI18n } from '../../i18n'
+import { Spinner } from '../ui/Spinner/Spinner'
+import styles from './ResultsPanel.module.css'
+
+const STATUS_CLASS = {
+  pass: styles.casePass,
+  fail: styles.caseFail,
+  error: styles.caseError,
+} as const
 
 interface ResultsPanelProps {
   result: RunResult | null
@@ -13,35 +21,37 @@ export function ResultsPanel({ result, isRunning, totalTests, challenge }: Resul
   const passed = result?.cases.filter((test) => test.status === 'pass').length ?? 0
 
   return (
-    <section className="results" aria-live="polite">
-      <header className="results__header">
-        <h2>{t.results.title}</h2>
+    <section className={styles.results} aria-live="polite">
+      <header className={styles.header}>
+        <h2 className={styles.title}>{t.results.title}</h2>
         {result?.kind === 'ok' && (
-          <span className={`results__score${passed === totalTests ? ' is-perfect' : ''}`}>
+          <span
+            className={`${styles.score}${passed === totalTests ? ` ${styles.scorePerfect}` : ''}`}
+          >
             {t.results.passed(passed, totalTests)}
           </span>
         )}
-        {result && <span className="results__time">{t.results.duration(result.durationMs)}</span>}
+        {result && <span className={styles.time}>{t.results.duration(result.durationMs)}</span>}
       </header>
 
-      <div className="results__body">
+      <div className={styles.body}>
         {isRunning ? (
-          <p className="results__placeholder">
-            <span className="spinner" aria-hidden="true" /> {t.results.running}
+          <p className={styles.placeholder}>
+            <Spinner /> {t.results.running}
           </p>
         ) : !result ? (
-          <p className="results__placeholder">{t.results.idle}</p>
+          <p className={styles.placeholder}>{t.results.idle}</p>
         ) : (
           <ResultContent result={result} challenge={challenge} />
         )}
 
         {!isRunning && result && (
-          <div className="console">
-            <h3>{t.results.console}</h3>
+          <div className={styles.console}>
+            <h3 className={styles.consoleTitle}>{t.results.console}</h3>
             {result.logs.length > 0 ? (
               <pre>{result.logs.join('\n')}</pre>
             ) : (
-              <p className="console__empty">{t.results.emptyConsole}</p>
+              <p className={styles.consoleEmpty}>{t.results.emptyConsole}</p>
             )}
           </div>
         )}
@@ -62,8 +72,8 @@ function ResultContent({ result, challenge }: { result: RunResult; challenge: bo
     } as const
 
     return (
-      <div className="result-error">
-        <p className="result-error__title">{titles[result.kind]}</p>
+      <div className={styles.errorBox}>
+        <p className={styles.errorTitle}>{titles[result.kind]}</p>
         {result.error && <pre>{result.error}</pre>}
       </div>
     )
@@ -74,16 +84,16 @@ function ResultContent({ result, challenge }: { result: RunResult; challenge: bo
 
   return (
     <>
-      <p className={`result-summary${allPassed ? ' is-perfect' : ''}`}>
+      <p className={`${styles.summary}${allPassed ? ` ${styles.summaryPerfect}` : ''}`}>
         {allPassed ? t.results.allPassed : t.results.someFailed}
       </p>
 
       {challenge && !result.revealed && (
-        <p className="result-hint">{t.results.challengeHidden}</p>
+        <p className={styles.hint}>{t.results.challengeHidden}</p>
       )}
-      {result.revealed && <p className="result-hint">{t.results.challengeRevealed}</p>}
+      {result.revealed && <p className={styles.hint}>{t.results.challengeRevealed}</p>}
 
-      <ul className="case-list">
+      <ul className={styles.caseList}>
         {result.cases.map((test, index) => (
           <CaseRow key={`${index}-${test.name ?? 'hidden'}`} test={test} index={index} />
         ))}
@@ -97,29 +107,29 @@ function CaseRow({ test, index }: { test: CaseResult; index: number }) {
   const label = t.results[test.status]
 
   return (
-    <li className={`case case--${test.status}`}>
-      <span className="case__icon" aria-hidden="true">
+    <li className={`${styles.case} ${STATUS_CLASS[test.status]}`}>
+      <span className={styles.icon} aria-hidden="true">
         {test.status === 'pass' ? '✓' : test.status === 'fail' ? '✕' : '!'}
       </span>
 
-      <div className="case__content">
-        <div className="case__top">
-          <span className="case__name">{test.name ?? t.results.testNumber(index + 1)}</span>
-          <span className="case__time">{t.results.duration(test.durationMs)}</span>
+      <div className={styles.content}>
+        <div className={styles.top}>
+          <span className={styles.name}>{test.name ?? t.results.testNumber(index + 1)}</span>
+          <span className={styles.caseTime}>{t.results.duration(test.durationMs)}</span>
         </div>
         <span className="sr-only">{label}</span>
 
-        {test.message && <p className="case__message">{test.message}</p>}
+        {test.message && <p className={styles.message}>{test.message}</p>}
 
         {test.expected !== undefined && (
-          <div className="case__value">
-            <span>{t.results.expected}</span>
+          <div className={styles.value}>
+            <span className={styles.valueLabel}>{t.results.expected}</span>
             <code>{test.expected}</code>
           </div>
         )}
         {test.received !== undefined && (
-          <div className="case__value case__value--received">
-            <span>{t.results.received}</span>
+          <div className={`${styles.value} ${styles.valueReceived}`}>
+            <span className={styles.valueLabel}>{t.results.received}</span>
             <code>{test.received}</code>
           </div>
         )}

@@ -1,0 +1,20 @@
+.codeEditor {
+  flex: 1;
+  min-height: 0;
+  background: #0d1117;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+@media (max-width: 980px) {
+  .codeEditor {
+    min-height: 380px;
+  }
+}

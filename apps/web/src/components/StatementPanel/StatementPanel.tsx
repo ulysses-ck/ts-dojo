@@ -1,8 +1,11 @@
 import { useMemo } from 'react'
 import type { ExerciseDetail } from '@ts-dojo/shared'
-import { useI18n } from '../i18n'
-import { renderMarkdown } from '../lib/markdown'
-import { LevelBadge } from './LevelBadge'
+import { useI18n } from '../../i18n'
+import { renderMarkdown } from '../../lib/markdown'
+import { Button } from '../ui/Button/Button'
+import { LevelBadge } from '../ui/LevelBadge/LevelBadge'
+import { Tag } from '../ui/Tag/Tag'
+import styles from './StatementPanel.module.css'
 
 interface StatementPanelProps {
   exercise: ExerciseDetail
@@ -15,31 +18,31 @@ export function StatementPanel({ exercise, isOpen, onToggle }: StatementPanelPro
   const html = useMemo(() => renderMarkdown(exercise.statement), [exercise.statement])
 
   return (
-    <section className={`statement${isOpen ? ' is-open' : ''}`}>
-      <header className="statement__header">
-        <div className="statement__heading">
-          <div className="statement__badges">
+    <section className={`${styles.statement}${isOpen ? ` ${styles.isOpen}` : ''}`}>
+      <header className={styles.header}>
+        <div className={styles.heading}>
+          <div className={styles.badges}>
             <LevelBadge level={exercise.level} />
             {exercise.origin === 'custom' && (
-              <span className="tag tag--local">{t.home.custom}</span>
+              <Tag tone="local">{t.home.custom}</Tag>
             )}
-            <span className="tag">{t.home.testCount(exercise.testCount)}</span>
+            <Tag>{t.home.testCount(exercise.testCount)}</Tag>
           </div>
-          <h1 className="statement__title">{exercise.title}</h1>
-          <p className="statement__summary">{exercise.summary}</p>
+          <h1 className={styles.title}>{exercise.title}</h1>
+          <p className={styles.summary}>{exercise.summary}</p>
         </div>
 
-        <button type="button" className="button button--ghost" onClick={onToggle}>
+        <Button variant="ghost" onClick={onToggle}>
           {isOpen ? t.exercise.hideStatement : t.exercise.showStatement}
-        </button>
+        </Button>
       </header>
 
       {isOpen && (
-        <div className="statement__body">
-          <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+        <div className={styles.body}>
+          <div className={styles.prose} dangerouslySetInnerHTML={{ __html: html }} />
 
           {exercise.hints.length > 0 && (
-            <details className="hints">
+            <details className={styles.hints}>
               <summary>{t.exercise.hints}</summary>
               <ul>
                 {exercise.hints.map((hint) => (

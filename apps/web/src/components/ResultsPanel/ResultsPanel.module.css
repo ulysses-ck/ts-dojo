@@ -1,0 +1,285 @@
+.results {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.score {
+  margin-left: auto;
+  padding: 2px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.scorePerfect {
+  border-color: rgba(126, 231, 135, 0.35);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.time {
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.body {
+  min-height: 0;
+  padding: 16px 18px 22px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.body::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.body::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--border-strong);
+  background-clip: content-box;
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--faint);
+  font-size: 13px;
+}
+
+.summary {
+  margin: 0 0 12px;
+  color: var(--red);
+  font-size: 12.5px;
+}
+
+.summaryPerfect {
+  color: var(--accent);
+}
+
+.hint {
+  margin: -6px 0 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.errorBox {
+  padding: 13px 14px;
+  border: 1px solid rgba(255, 123, 114, 0.32);
+  border-radius: var(--radius-sm);
+  background: var(--red-soft);
+}
+
+.errorTitle {
+  margin: 0 0 8px;
+  color: var(--red);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.errorBox pre {
+  margin: 0;
+  overflow-x: auto;
+  color: #ffc4bf;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.caseList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.casePass {
+  border-left-color: var(--accent-strong);
+}
+
+.caseFail {
+  border-left-color: var(--red);
+}
+
+.caseError {
+  border-left-color: var(--amber);
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+  padding-top: 1px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.casePass .icon {
+  color: var(--accent);
+}
+
+.caseFail .icon {
+  color: var(--red);
+}
+
+.caseError .icon {
+  color: var(--amber);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.name {
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.caseTime {
+  flex: none;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.message {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.value {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.valueLabel {
+  flex: none;
+  width: 62px;
+  color: var(--faint);
+}
+
+.value code {
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
+
+.valueReceived code {
+  color: var(--red);
+}
+
+.console {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.consoleTitle {
+  margin: 0 0 8px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.console pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #0b0f16;
+  color: #b9c6d8;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.console pre::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.console pre::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--border-strong);
+  background-clip: content-box;
+}
+
+.consoleEmpty {
+  margin: 0;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+
+@media (max-width: 980px) {
+  .results {
+    min-height: 280px;
+  }
+}
+
+@media (max-width: 640px) {
+  .body {
+    padding: 14px 14px 18px;
+  }
+}

@@ -1,17 +1,16 @@
 import { Link } from '@tanstack/react-router'
 import { useI18n } from '../i18n'
+import { buttonClassName } from './ui/Button/Button'
+import { StatePage } from './ui/StatePage/StatePage'
 
 export function NotFound() {
   const { t } = useI18n()
 
   return (
-    <main className="page state-page">
-      <p className="eyebrow">404</p>
-      <h1>{t.notFound.title}</h1>
-      <p>{t.notFound.description}</p>
-      <Link to="/exercises" className="button button--primary">
+    <StatePage eyebrow="404" title={t.notFound.title} description={t.notFound.description}>
+      <Link to="/exercises" className={buttonClassName('primary')}>
         {t.notFound.back}
       </Link>
-    </main>
+    </StatePage>
   )
 }

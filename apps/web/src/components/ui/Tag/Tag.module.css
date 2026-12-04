@@ -1,0 +1,13 @@
+.tag {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.local {
+  border-color: rgba(108, 182, 255, 0.3);
+  color: var(--blue);
+}

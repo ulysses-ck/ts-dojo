@@ -1,7 +1,8 @@
 import Editor, { type OnMount } from '@monaco-editor/react'
 import { useRef } from 'react'
-import { useI18n } from '../i18n'
-import '../lib/monaco'
+import { useI18n } from '../../i18n'
+import '../../lib/monaco'
+import styles from './CodeEditor.module.css'
 
 interface CodeEditorProps {
   value: string
@@ -20,7 +21,7 @@ export function CodeEditor({ value, path, onChange, onRun }: CodeEditorProps) {
   }
 
   return (
-    <div className="code-editor">
+    <div className={styles.codeEditor}>
       <Editor
         height="100%"
         path={path}
@@ -29,7 +30,7 @@ export function CodeEditor({ value, path, onChange, onRun }: CodeEditorProps) {
         value={value}
         onChange={(next) => onChange(next ?? '')}
         onMount={handleMount}
-        loading={<div className="editor-loading">{t.exercise.editorLoading}</div>}
+        loading={<div className={styles.loading}>{t.exercise.editorLoading}</div>}
         options={{
           automaticLayout: true,
           fontFamily:

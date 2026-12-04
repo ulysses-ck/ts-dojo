@@ -1,0 +1,32 @@
+.hero {
+  max-width: 760px;
+  margin-bottom: 48px;
+}
+
+.title {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 4.2vw, 46px);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.subtitle {
+  margin: 0 0 28px;
+  max-width: 620px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+@media (max-width: 640px) {
+  .hero {
+    margin-bottom: 32px;
+  }
+}

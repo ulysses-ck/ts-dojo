@@ -1,0 +1,19 @@
+.statePage {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 620px;
+  padding-top: 96px;
+}
+
+.statePage h1 {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: -0.02em;
+}
+
+.statePage p {
+  margin: 0 0 12px;
+  color: var(--muted);
+}

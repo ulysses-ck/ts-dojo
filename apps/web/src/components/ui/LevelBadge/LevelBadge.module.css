@@ -1,0 +1,24 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+}
+
+.beginner {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.intermediate {
+  background: rgba(227, 179, 65, 0.12);
+  color: var(--amber);
+}
+
+.advanced {
+  background: var(--red-soft);
+  color: var(--red);
+}

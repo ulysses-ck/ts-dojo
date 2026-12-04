@@ -1,11 +1,14 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
-import { ExerciseCard } from '../../components/ExerciseCard'
-import { ImportExerciseDialog } from '../../components/ImportExerciseDialog'
 import type { ExerciseSummary } from '@ts-dojo/shared'
+import { CatalogHero } from '../../components/CatalogHero/CatalogHero'
+import { ImportExerciseDialog } from '../../components/ImportExerciseDialog/ImportExerciseDialog'
+import { LevelSection } from '../../components/LevelSection/LevelSection'
+import { Page } from '../../components/ui/Page/Page'
 import { useI18n } from '../../i18n'
 import { deleteExercise, listExercises } from '../../lib/api'
 import { clearProgress, countSolved, useProgress } from '../../lib/progress'
+import styles from './index.module.css'
 
 export const Route = createFileRoute('/exercises/')({
   loader: () => listExercises(),
@@ -28,7 +31,6 @@ function ExercisesPage() {
     progress,
     exercises.map((exercise) => exercise.id),
   )
-  const percent = exercises.length === 0 ? 0 : Math.round((solved / exercises.length) * 100)
 
   const groups = LEVEL_ORDER.map((level) => ({
     level,
@@ -43,62 +45,32 @@ function ExercisesPage() {
   }
 
   return (
-    <main className="page">
-      <section className="hero">
-        <p className="eyebrow">{t.home.eyebrow}</p>
-        <h1 className="hero__title">{t.home.title}</h1>
-        <p className="hero__subtitle">{t.home.subtitle}</p>
-
-        <div className="hero__actions">
-          <div className="progress" aria-label={t.home.progressLabel}>
-            <div className="progress__bar">
-              <span style={{ width: `${percent}%` }} />
-            </div>
-            <span className="progress__label">
-              {t.home.progress(solved, exercises.length)}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            className="button button--primary"
-            onClick={() => setIsImportOpen(true)}
-          >
-            {t.home.importExercise}
-          </button>
-        </div>
-      </section>
+    <Page>
+      <CatalogHero
+        solved={solved}
+        total={exercises.length}
+        onImport={() => setIsImportOpen(true)}
+      />
 
       {exercises.length === 0 ? (
-        <p className="empty-state">{t.home.empty}</p>
+        <p className={styles.emptyState}>{t.home.empty}</p>
       ) : (
-        <div className="catalog">
+        <div className={styles.catalog}>
           {groups.map((group) => (
-            <section key={group.level} className="level-section">
-              <h2 className="level-heading">
-                <span className={`level-dot level-dot--${group.level}`} aria-hidden="true" />
-                {t.levels[group.level]}
-                <span className="level-count">{group.items.length}</span>
-              </h2>
-
-              <div className="exercise-grid">
-                {group.items.map((exercise) => (
-                  <ExerciseCard
-                    key={exercise.id}
-                    exercise={exercise}
-                    solved={solvedIds.has(exercise.id)}
-                    onDelete={(item) => void handleDelete(item)}
-                  />
-                ))}
-              </div>
-            </section>
+            <LevelSection
+              key={group.level}
+              level={group.level}
+              exercises={group.items}
+              solvedIds={solvedIds}
+              onDelete={(item) => void handleDelete(item)}
+            />
           ))}
         </div>
       )}
 
-      <footer className="page-footer">{t.footer}</footer>
+      <footer className={styles.footer}>{t.footer}</footer>
 
       {isImportOpen && <ImportExerciseDialog onClose={() => setIsImportOpen(false)} />}
-    </main>
+    </Page>
   )
 }

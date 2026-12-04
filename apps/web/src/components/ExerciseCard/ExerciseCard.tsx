@@ -1,7 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import type { ExerciseSummary } from '@ts-dojo/shared'
-import { useI18n } from '../i18n'
-import { LevelBadge } from './LevelBadge'
+import { useI18n } from '../../i18n'
+import { LevelBadge } from '../ui/LevelBadge/LevelBadge'
+import { SolvedBadge } from '../ui/SolvedBadge/SolvedBadge'
+import { Tag } from '../ui/Tag/Tag'
+import styles from './ExerciseCard.module.css'
 
 interface ExerciseCardProps {
   exercise: ExerciseSummary
@@ -13,34 +16,28 @@ export function ExerciseCard({ exercise, solved, onDelete }: ExerciseCardProps) 
   const { t } = useI18n()
 
   return (
-    <article className={`exercise-card${solved ? ' is-solved' : ''}`}>
+    <article className={`${styles.card}${solved ? ` ${styles.isSolved}` : ''}`}>
       <Link
         to="/exercises/$exerciseId"
         params={{ exerciseId: exercise.id }}
-        className="exercise-card__link"
+        className={styles.link}
       >
-        <div className="exercise-card__top">
+        <div className={styles.top}>
           <LevelBadge level={exercise.level} />
-          {solved && (
-            <span className="solved-badge">
-              <span aria-hidden="true">✓</span> {t.home.solved}
-            </span>
-          )}
+          {solved && <SolvedBadge label={t.home.solved} />}
         </div>
 
-        <h3 className="exercise-card__title">{exercise.title}</h3>
-        <p className="exercise-card__summary">{exercise.summary}</p>
+        <h3 className={styles.title}>{exercise.title}</h3>
+        <p className={styles.summary}>{exercise.summary}</p>
 
-        <div className="exercise-card__footer">
-          <span className="exercise-card__tests">{t.home.testCount(exercise.testCount)}</span>
-          <div className="exercise-card__tags">
+        <div className={styles.footer}>
+          <span className={styles.tests}>{t.home.testCount(exercise.testCount)}</span>
+          <div className={styles.tags}>
             {exercise.origin === 'custom' && (
-              <span className="tag tag--local">{t.home.custom}</span>
+              <Tag tone="local">{t.home.custom}</Tag>
             )}
             {exercise.tags.slice(0, 2).map((tag) => (
-              <span key={tag} className="tag">
-                {tag}
-              </span>
+              <Tag key={tag}>{tag}</Tag>
             ))}
           </div>
         </div>
@@ -49,7 +46,7 @@ export function ExerciseCard({ exercise, solved, onDelete }: ExerciseCardProps) 
       {exercise.origin === 'custom' && onDelete && (
         <button
           type="button"
-          className="exercise-card__delete"
+          className={styles.delete}
           aria-label={t.home.deleteExercise}
           title={t.home.deleteExercise}
           onClick={() => onDelete(exercise)}

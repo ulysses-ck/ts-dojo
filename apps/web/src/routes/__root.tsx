@@ -1,7 +1,10 @@
 import { createRootRoute, Outlet, useRouter } from '@tanstack/react-router'
-import { AppHeader } from '../components/AppHeader'
+import { AppHeader } from '../components/AppHeader/AppHeader'
 import { NotFound } from '../components/NotFound'
+import { Button } from '../components/ui/Button/Button'
+import { StatePage } from '../components/ui/StatePage/StatePage'
 import { useI18n } from '../i18n'
+import styles from './__root.module.css'
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -11,7 +14,7 @@ export const Route = createRootRoute({
 
 function RootLayout() {
   return (
-    <div className="app-shell">
+    <div className={styles.shell}>
       <AppHeader />
       <Outlet />
     </div>
@@ -23,17 +26,10 @@ function RootError() {
   const router = useRouter()
 
   return (
-    <main className="page state-page">
-      <p className="eyebrow">{t.errors.eyebrow}</p>
-      <h1>{t.errors.title}</h1>
-      <p>{t.errors.description}</p>
-      <button
-        type="button"
-        className="button button--primary"
-        onClick={() => void router.invalidate()}
-      >
+    <StatePage eyebrow={t.errors.eyebrow} title={t.errors.title} description={t.errors.description}>
+      <Button variant="primary" onClick={() => void router.invalidate()}>
         {t.errors.retry}
-      </button>
-    </main>
+      </Button>
+    </StatePage>
   )
 }
