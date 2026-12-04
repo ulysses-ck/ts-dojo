@@ -3,6 +3,7 @@ import type { ExerciseDetail, ExerciseSummary } from '@ts-dojo/shared'
 import { useChallengeMode } from '../../hooks/use-challenge-mode'
 import { useDraft } from '../../hooks/use-draft'
 import { useExerciseRunner } from '../../hooks/use-exercise-runner'
+import { useResultsPanel } from '../../hooks/use-results-panel'
 import { useSidebarCollapsed } from '../../hooks/use-sidebar-collapsed'
 import { useI18n } from '../../i18n'
 import { getProgress, useProgress } from '../../lib/progress'
@@ -23,6 +24,8 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
   const progress = useProgress()
   const [code, setCode] = useState(() => getProgress()[exercise.id]?.code ?? exercise.starter)
   const [isStatementOpen, setIsStatementOpen] = useState(true)
+  const [focusMode, setFocusMode] = useState(false)
+  const results = useResultsPanel()
   const { collapsed, toggle: toggleSidebar } = useSidebarCollapsed()
   const {
     flag: challengeFlag,
@@ -34,6 +37,7 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
     exercise,
     code,
     challengeActive,
+    onRunStart: results.open,
   })
 
   useDraft(exercise.id, code)
@@ -62,23 +66,31 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
   }
 
   return (
-    <div className={`${styles.workspace}${collapsed ? ` ${styles.compact}` : ''}`}>
-      <ExerciseSidebar
-        exercises={all}
-        activeId={exercise.id}
-        solvedIds={solvedIds}
-        collapsed={collapsed}
-        onToggle={toggleSidebar}
-      />
+    <div
+      className={`${styles.workspace}${collapsed && !focusMode ? ` ${styles.compact}` : ''}${
+        focusMode ? ` ${styles.focus}` : ''
+      }`}
+    >
+      {!focusMode && (
+        <ExerciseSidebar
+          exercises={all}
+          activeId={exercise.id}
+          solvedIds={solvedIds}
+          collapsed={collapsed}
+          onToggle={toggleSidebar}
+        />
+      )}
 
       <div className={styles.main}>
-        <StatementPanel
-          exercise={exercise}
-          isOpen={isStatementOpen}
-          onToggle={() => setIsStatementOpen((open) => !open)}
-        />
+        {!focusMode && (
+          <StatementPanel
+            exercise={exercise}
+            isOpen={isStatementOpen}
+            onToggle={() => setIsStatementOpen((open) => !open)}
+          />
+        )}
 
-        <div className={styles.grid}>
+        <div className={`${styles.grid}${!results.isOpen ? ` ${styles.noResults}` : ''}`}>
           <section className={styles.editorPane}>
             <EditorToolbar
               isSolved={isSolved}
@@ -86,7 +98,11 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
               challengeActive={challengeActive}
               hasSolution={Boolean(exercise.solution)}
               isRunning={isRunning}
+              resultsOpen={results.isOpen}
+              focusMode={focusMode}
               onToggleChallenge={handleChallengeToggle}
+              onToggleResults={results.toggle}
+              onToggleFocus={() => setFocusMode((value) => !value)}
               onReset={handleReset}
               onSolution={handleSolution}
               onRun={() => void runTests()}
@@ -100,12 +116,14 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
             />
           </section>
 
-          <ResultsPanel
-            result={result}
-            isRunning={isRunning}
-            totalTests={exercise.testCount}
-            challenge={challengeActive}
-          />
+          {results.isOpen && (
+            <ResultsPanel
+              result={result}
+              isRunning={isRunning}
+              totalTests={exercise.testCount}
+              challenge={challengeActive}
+            />
+          )}
         </div>
       </div>
     </div>

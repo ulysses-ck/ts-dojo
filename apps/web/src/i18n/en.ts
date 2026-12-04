@@ -43,6 +43,8 @@ export const en = {
     challenge: 'Challenge',
     challengeHint: 'Hide test details and the solution until every test passes.',
     challengeSolved: 'This exercise is solved, so everything is revealed.',
+    focus: 'Focus',
+    exitFocus: 'Exit focus',
     resetConfirm: 'Discard your changes and restore the starter code?',
     solutionConfirm: 'Replace your code with the reference solution?',
     hideStatement: 'Hide statement',
@@ -57,6 +59,8 @@ export const en = {
   },
   results: {
     title: 'Results',
+    show: 'Show results',
+    hide: 'Hide results',
     idle: 'Run the tests to see the results.',
     running: 'Running tests…',
     passed: (passed: number, total: number) => `${passed} / ${total} passed`,

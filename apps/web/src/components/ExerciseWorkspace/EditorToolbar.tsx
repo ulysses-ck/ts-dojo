@@ -9,7 +9,11 @@ interface EditorToolbarProps {
   challengeActive: boolean
   hasSolution: boolean
   isRunning: boolean
+  resultsOpen: boolean
+  focusMode: boolean
   onToggleChallenge: () => void
+  onToggleResults: () => void
+  onToggleFocus: () => void
   onReset: () => void
   onSolution: () => void
   onRun: () => void
@@ -21,7 +25,11 @@ export function EditorToolbar({
   challengeActive,
   hasSolution,
   isRunning,
+  resultsOpen,
+  focusMode,
   onToggleChallenge,
+  onToggleResults,
+  onToggleFocus,
   onReset,
   onSolution,
   onRun,
@@ -37,6 +45,24 @@ export function EditorToolbar({
 
       <div className={styles.actions}>
         {isSolved && <SolvedBadge label={t.exercise.solved} compact />}
+        <Button
+          variant="ghost"
+          onClick={onToggleResults}
+          aria-pressed={resultsOpen}
+          aria-label={resultsOpen ? t.results.hide : t.results.show}
+          title={resultsOpen ? t.results.hide : t.results.show}
+        >
+          {t.results.title}
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={onToggleFocus}
+          aria-pressed={focusMode}
+          aria-label={focusMode ? t.exercise.exitFocus : t.exercise.focus}
+          title={focusMode ? t.exercise.exitFocus : t.exercise.focus}
+        >
+          {focusMode ? t.exercise.exitFocus : t.exercise.focus}
+        </Button>
         <Button
           variant="ghost"
           className={challengeFlag ? styles.challengeActive : undefined}

@@ -64,3 +64,11 @@
     grid-template-columns: 56px minmax(0, 1fr);
   }
 }
+
+.workspace.focus {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.grid.noResults {
+  grid-template-columns: minmax(0, 1fr);
+}
