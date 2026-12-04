@@ -16,7 +16,11 @@ export type ProgressMap = Record<string, ExerciseProgress>
 let memoryRaw = '{}'
 
 function hasStorage(): boolean {
-  return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined'
+  try {
+    return typeof window !== 'undefined' && window.localStorage != null
+  } catch {
+    return false
+  }
 }
 
 function readRaw(): string {
