@@ -21,6 +21,7 @@ import {
 } from '../schemas/exercise'
 import { importExercises } from '../services/bulk-exercises'
 import { applyChallenge } from '../services/challenge'
+import { readExerciseGuide } from '../services/exercise-guide'
 import { parseExerciseUpdate } from '../services/exercise-update'
 import { validateExercise } from '../services/validate-exercise'
 
@@ -32,6 +33,25 @@ export const exerciseRoutes = new Elysia({ prefix: '/api' })
       description: 'Returns the catalog without tests or reference solutions.',
     },
   })
+  .get(
+    '/exercise-guide',
+    async () => {
+      try {
+        return new Response(await readExerciseGuide(), {
+          headers: { 'content-type': 'text/markdown; charset=utf-8' },
+        })
+      } catch {
+        throw notFound('The exercise guide is not available.')
+      }
+    },
+    {
+      detail: {
+        tags: ['exercises'],
+        summary: 'Get the agent exercise guide',
+        description: 'Returns the canonical Markdown guide for authoring exercise JSON.',
+      },
+    },
+  )
   .get(
     '/exercises/:id',
     async ({ params, query }) => {
