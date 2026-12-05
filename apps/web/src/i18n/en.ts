@@ -16,6 +16,16 @@ export const en = {
     intermediate: 'Intermediate',
     advanced: 'Advanced',
   },
+  categories: {
+    'control-flow': 'Control flow',
+    'data-structures': 'Data structures',
+    strings: 'Strings',
+    functions: 'Functions',
+    algorithms: 'Algorithms',
+    math: 'Math',
+    async: 'Async',
+    parsing: 'Parsing',
+  },
   home: {
     eyebrow: 'Local dojo',
     title: 'Practice TypeScript, one exercise at a time.',
@@ -31,6 +41,9 @@ export const en = {
     deleteConfirm: (title: string) =>
       `Delete "${title}"? Its draft and progress in this browser will be removed.`,
     empty: 'No exercises yet. Run "pnpm seed" or add one to get started.',
+    allCategories: 'All',
+    categoryFilter: 'Filter by category',
+    emptyCategory: 'No exercises in this category yet.',
   },
   exercise: {
     back: 'All exercises',
