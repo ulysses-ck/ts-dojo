@@ -13,11 +13,13 @@ import { badRequest, forbidden, notFound } from '../errors'
 import { SUPPORTED_LANGUAGES } from '../runner/languages'
 import { runExercise } from '../runner/run-exercise'
 import {
+  bulkBodySchema,
   detailQuerySchema,
   exerciseBodySchema,
   idParamsSchema,
   runBodySchema,
 } from '../schemas/exercise'
+import { importExercises } from '../services/bulk-exercises'
 import { applyChallenge } from '../services/challenge'
 import { parseExerciseUpdate } from '../services/exercise-update'
 import { validateExercise } from '../services/validate-exercise'
@@ -49,6 +51,25 @@ export const exerciseRoutes = new Elysia({ prefix: '/api' })
         summary: 'Get an exercise',
         description:
           'Returns the statement, starter code and hints. Tests stay on the server. With challenge=true the reference solution is omitted.',
+      },
+    },
+  )
+  .post(
+    '/exercises/bulk',
+    async ({ body }) =>
+      importExercises(body, {
+        hasExercise: async (id) => Boolean(await getExerciseRecord(id)),
+        validate: validateExercise,
+        create: async (exercise) =>
+          summarize(await createExercise({ ...exercise, origin: 'custom' })),
+      }),
+    {
+      body: bulkBodySchema,
+      detail: {
+        tags: ['exercises'],
+        summary: 'Create exercises in bulk',
+        description:
+          'Validates each exercise independently. Valid items are created, duplicate ids are skipped, and failures are reported without rolling back the rest.',
       },
     },
   )
