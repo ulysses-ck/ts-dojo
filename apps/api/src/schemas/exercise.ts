@@ -59,13 +59,6 @@ export const exerciseBodySchema = t.Object({
 
 export type ExerciseBody = typeof exerciseBodySchema.static
 
-export const bulkBodySchema = t.Union([
-  t.Array(t.Unknown(), { minItems: 1, maxItems: 100 }),
-  t.Object({
-    exercises: t.Array(t.Unknown(), { minItems: 1, maxItems: 100 }),
-  }),
-])
-
 export const runBodySchema = t.Object({
   code: t.String({ minLength: 1, maxLength: 100_000 }),
   challenge: t.Optional(

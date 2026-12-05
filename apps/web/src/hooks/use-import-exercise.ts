@@ -4,7 +4,7 @@ import type { BulkExerciseResult } from '@ts-dojo/shared'
 import exampleExercise from '../../../../examples/exercise.example.json'
 import { useI18n } from '../i18n'
 import { ApiRequestError, bulkCreateExercises, createExercise } from '../lib/api'
-import { chunkItems, mergeBulkResults, parseBulkPayload } from '../lib/bulk'
+import { parseBulkPayload, runBulkImport } from '../lib/bulk'
 
 const MAX_FILE_SIZE = 256 * 1024
 const MAX_BULK_FILE_SIZE = 2 * 1024 * 1024
@@ -99,18 +99,21 @@ export function useImportExercise(onClose: () => void) {
     isSavingRef.current = true
     setBulkResult(null)
     setProgress({ done: 0, total: parsed.exercises.length })
-    const results: BulkExerciseResult[] = []
 
     try {
-      for (const chunk of chunkItems(parsed.exercises, BULK_CHUNK_SIZE)) {
-        results.push(await bulkCreateExercises({ exercises: chunk }))
-        const done = results.reduce((sum, result) => sum + result.total, 0)
-        setProgress({ done, total: parsed.exercises.length })
-      }
-      setBulkResult(mergeBulkResults(results))
-      await router.invalidate()
+      const outcome = await runBulkImport(
+        parsed.exercises,
+        {
+          create: bulkCreateExercises,
+          invalidate: () => router.invalidate(),
+          onProgress: (done, total) => setProgress({ done, total }),
+        },
+        BULK_CHUNK_SIZE,
+      )
+
+      if (outcome.result.total > 0) setBulkResult(outcome.result)
+      if (outcome.error) setError(describeError(outcome.error))
     } catch (error) {
-      if (results.length > 0) setBulkResult(mergeBulkResults(results))
       setError(describeError(error))
     } finally {
       setIsSaving(false)

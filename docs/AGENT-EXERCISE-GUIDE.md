@@ -13,8 +13,9 @@ starter) that keeps broken content out of the catalog.
 | Add a batch | `POST /api/exercises/bulk` with an array or `{ "exercises": [...] }`. |
 | Read this guide over HTTP | `GET /api/exercise-guide` (Markdown). |
 
-The API runs on `http://127.0.0.1:5000` when the local stack is up. Every
-exercise is stored with `origin: "custom"` when created through the API.
+Use the API base URL configured for your local stack; the paths below are
+relative to it. Every exercise is stored with `origin: "custom"` when created
+through the API.
 
 ## Field reference
 

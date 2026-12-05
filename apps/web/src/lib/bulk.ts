@@ -31,6 +31,45 @@ export function chunkItems<T>(items: T[], size: number): T[][] {
   return chunks
 }
 
+export interface BulkImportDependencies {
+  create(input: { exercises: unknown[] }): Promise<BulkExerciseResult>
+  invalidate(): Promise<void>
+  onProgress?(done: number, total: number): void
+}
+
+export interface BulkImportOutcome {
+  result: BulkExerciseResult
+  error: unknown | null
+}
+
+/**
+ * Sends a batch in chunks, keeping every completed chunk. The catalog is
+ * revalidated whenever at least one chunk landed, including after a later
+ * chunk fails, so a partial import cannot leave the UI stale.
+ */
+export async function runBulkImport(
+  exercises: unknown[],
+  deps: BulkImportDependencies,
+  chunkSize = 10,
+): Promise<BulkImportOutcome> {
+  const results: BulkExerciseResult[] = []
+  let error: unknown = null
+
+  try {
+    for (const chunk of chunkItems(exercises, chunkSize)) {
+      results.push(await deps.create({ exercises: chunk }))
+      const done = results.reduce((sum, result) => sum + result.total, 0)
+      deps.onProgress?.(done, exercises.length)
+    }
+  } catch (caught) {
+    error = caught
+  }
+
+  if (results.length > 0) await deps.invalidate()
+
+  return { result: mergeBulkResults(results), error }
+}
+
 export function mergeBulkResults(results: BulkExerciseResult[]): BulkExerciseResult {
   const merged: BulkExerciseResult = { total: 0, created: [], skipped: [], failed: [] }
   for (const result of results) {

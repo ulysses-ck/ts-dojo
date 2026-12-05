@@ -1,4 +1,4 @@
-import { Elysia } from 'elysia'
+import { Elysia, t } from 'elysia'
 import { parseExercise } from '@ts-dojo/shared'
 import type { ExerciseCategory, ExerciseRecord } from '@ts-dojo/shared'
 import {
@@ -13,7 +13,6 @@ import { badRequest, forbidden, notFound } from '../errors'
 import { SUPPORTED_LANGUAGES } from '../runner/languages'
 import { runExercise } from '../runner/run-exercise'
 import {
-  bulkBodySchema,
   detailQuerySchema,
   exerciseBodySchema,
   idParamsSchema,
@@ -84,12 +83,15 @@ export const exerciseRoutes = new Elysia({ prefix: '/api' })
           summarize(await createExercise({ ...exercise, origin: 'custom' })),
       }),
     {
-      body: bulkBodySchema,
+      // The service validates the payload shape so empty, oversized and
+      // malformed batches get a specific message instead of a generic
+      // validation error.
+      body: t.Unknown(),
       detail: {
         tags: ['exercises'],
         summary: 'Create exercises in bulk',
         description:
-          'Validates each exercise independently. Valid items are created, duplicate ids are skipped, and failures are reported without rolling back the rest.',
+          'Accepts 1–100 exercises as an array or as { "exercises": [...] }. Validates each exercise independently: valid items are created, duplicate ids are skipped, and failures are reported without rolling back the rest.',
       },
     },
   )
