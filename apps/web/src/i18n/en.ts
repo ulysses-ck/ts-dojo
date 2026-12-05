@@ -106,6 +106,22 @@ export const en = {
     invalidJson: 'That is not valid JSON.',
     tooLarge: 'The file is larger than 256 KB.',
     invalidExercise: 'The exercise could not be added.',
+    tabSingle: 'Individual',
+    tabBulk: 'Bulk',
+    bulkDescription:
+      'Paste an array of exercises or an object with an "exercises" array. The API validates each one and reports the result.',
+    bulkPlaceholder: 'Paste the exercise array here…',
+    bulkSubmit: 'Validate and add all',
+    bulkValidating: (done: number, total: number) => `Validating ${done} of ${total}…`,
+    bulkResultTitle: 'Import result',
+    bulkCreated: (count: number) => `${count} created`,
+    bulkSkipped: (count: number) => `${count} skipped`,
+    bulkFailed: (count: number) => `${count} failed`,
+    bulkInvalidShape:
+      'Paste an array of exercises or an object with an "exercises" array.',
+    bulkEmpty: 'The batch is empty.',
+    tooLargeBulk: 'The file is larger than 2 MB.',
+    guide: 'Agent guide',
   },
   notFound: {
     title: 'Exercise not found',
