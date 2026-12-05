@@ -1,6 +1,6 @@
 import { Elysia } from 'elysia'
 import { parseExercise } from '@ts-dojo/shared'
-import type { ExerciseRecord } from '@ts-dojo/shared'
+import type { ExerciseCategory, ExerciseRecord } from '@ts-dojo/shared'
 import {
   createExercise,
   deleteExercise,
@@ -19,6 +19,7 @@ import {
   runBodySchema,
 } from '../schemas/exercise'
 import { applyChallenge } from '../services/challenge'
+import { parseExerciseUpdate } from '../services/exercise-update'
 import { validateExercise } from '../services/validate-exercise'
 
 export const exerciseRoutes = new Elysia({ prefix: '/api' })
@@ -81,7 +82,7 @@ export const exerciseRoutes = new Elysia({ prefix: '/api' })
         throw forbidden('Seed exercises cannot be edited. Create a custom exercise instead.')
       }
 
-      const exercise = parseBody(body)
+      const exercise = parseBody(body, existing.category)
       if (exercise.id !== params.id) throw badRequest('The "id" field cannot be changed.')
       assertSupportedLanguage(exercise.language)
       await validateExercise(exercise)
@@ -143,9 +144,11 @@ export const exerciseRoutes = new Elysia({ prefix: '/api' })
     },
   )
 
-function parseBody(body: unknown) {
+function parseBody(body: unknown, defaultCategory?: ExerciseCategory) {
   try {
-    return parseExercise(body)
+    return defaultCategory
+      ? parseExerciseUpdate(body, defaultCategory)
+      : parseExercise(body)
   } catch (error) {
     throw badRequest(
       'The exercise is invalid.',
