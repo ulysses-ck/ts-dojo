@@ -80,6 +80,26 @@ export interface ExerciseDetail extends ExerciseSummary {
   hints: string[]
 }
 
+export interface BulkExerciseSkip {
+  index: number
+  id: string
+  reason: 'exists'
+}
+
+export interface BulkExerciseFailure {
+  index: number
+  id?: string
+  error: string
+  details: string[]
+}
+
+export interface BulkExerciseResult {
+  total: number
+  created: ExerciseSummary[]
+  skipped: BulkExerciseSkip[]
+  failed: BulkExerciseFailure[]
+}
+
 export interface CaseResult {
   /**
    * Case name. Absent in a challenge run until every case passes, so the
