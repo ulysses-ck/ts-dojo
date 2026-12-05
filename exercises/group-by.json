@@ -2,6 +2,7 @@
   "id": "group-by",
   "title": "Group by key",
   "level": "intermediate",
+  "category": "data-structures",
   "tags": [
     "objects",
     "reduce",

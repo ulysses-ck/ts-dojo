@@ -2,6 +2,7 @@
   "id": "sequential-map",
   "title": "Sequential map",
   "level": "advanced",
+  "category": "async",
   "tags": [
     "async/await",
     "promises",

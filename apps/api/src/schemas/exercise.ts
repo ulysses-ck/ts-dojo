@@ -21,6 +21,17 @@ const testCaseSchema = t.Object({
   ),
 })
 
+const categorySchema = t.Union([
+  t.Literal('control-flow'),
+  t.Literal('data-structures'),
+  t.Literal('strings'),
+  t.Literal('functions'),
+  t.Literal('algorithms'),
+  t.Literal('math'),
+  t.Literal('async'),
+  t.Literal('parsing'),
+])
+
 export const exerciseBodySchema = t.Object({
   id: t.String({
     pattern: '^[a-z0-9][a-z0-9-]*$',
@@ -28,6 +39,7 @@ export const exerciseBodySchema = t.Object({
   }),
   title: t.String({ minLength: 1 }),
   level: t.Optional(t.Union([t.Literal('beginner'), t.Literal('intermediate'), t.Literal('advanced')])),
+  category: t.Optional(categorySchema),
   language: t.Optional(
     t.String({ pattern: '^[a-z0-9][a-z0-9-]*$', description: 'Runtime id. Defaults to typescript.' }),
   ),

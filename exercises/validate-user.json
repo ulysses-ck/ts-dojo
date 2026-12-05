@@ -2,6 +2,7 @@
   "id": "validate-user",
   "title": "Validate a user",
   "level": "advanced",
+  "category": "parsing",
   "tags": [
     "validation",
     "errors",

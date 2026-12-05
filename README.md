@@ -155,7 +155,9 @@ is local-only.
 | `GET` | `/api/exercises` | Catalog (no tests, no statements) |
 | `GET` | `/api/exercises/:id` | Workspace payload (statement, starter, hints, solution) |
 | `POST` | `/api/exercises` | Validates by execution, then stores with `origin: "custom"` |
-| `PUT` | `/api/exercises/:id` | Re-validates and updates a custom exercise |
+| `POST` | `/api/exercises/bulk` | Imports 1–100 exercises with per-item partial success |
+| `GET` | `/api/exercise-guide` | Markdown guide for authoring exercise JSON |
+| `PUT` | `/api/exercises/:id` | Re-validates and updates a custom exercise; an omitted `category` is preserved |
 | `DELETE` | `/api/exercises/:id` | Deletes a custom exercise; seed rows are protected |
 | `POST` | `/api/exercises/:id/run` | Runs a submission against the stored tests |
 
@@ -168,9 +170,17 @@ Seed files live in [`exercises/`](exercises/). `pnpm seed` inserts any exercise
 whose id is missing and never overwrites an existing row: once imported, the
 database is the source of truth.
 
+Every exercise has one primary category (`control-flow`, `data-structures`,
+`strings`, `functions`, `algorithms`, `math`, `async` or `parsing`) plus optional
+free-form tags. The catalog can filter by category.
+
 To add or replace content afterwards, use the **Add exercise** dialog in the web
-app (or `POST /api/exercises`). Custom exercises can be edited with `PUT` and
-deleted with `DELETE`.
+app: the **Individual** tab sends one exercise, and the **Bulk** tab sends an
+array or `{ "exercises": [...] }` in chunks of 10. The same operations are
+available through `POST /api/exercises` and `POST /api/exercises/bulk`. Custom
+exercises can be edited with `PUT` and deleted with `DELETE`. The canonical guide
+for agents is [`docs/AGENT-EXERCISE-GUIDE.md`](docs/AGENT-EXERCISE-GUIDE.md), also
+served at `GET /api/exercise-guide`.
 
 The full format, test-case semantics and ingestion rules are in
 [`docs/AUTHORING.md`](docs/AUTHORING.md).

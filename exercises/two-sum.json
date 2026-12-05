@@ -2,6 +2,7 @@
   "id": "two-sum",
   "title": "Two sum",
   "level": "intermediate",
+  "category": "algorithms",
   "tags": [
     "arrays",
     "hash map",

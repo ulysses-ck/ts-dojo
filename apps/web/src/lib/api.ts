@@ -1,5 +1,6 @@
 import type {
   ApiError,
+  BulkExerciseResult,
   ExerciseDetail,
   ExerciseSummary,
   RunResult,
@@ -64,6 +65,15 @@ export function createExercise(input: unknown): Promise<ExerciseDetail> {
     body: JSON.stringify(input),
   })
 }
+
+export function bulkCreateExercises(input: unknown): Promise<BulkExerciseResult> {
+  return request<BulkExerciseResult>('/api/exercises/bulk', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+}
+
+export const exerciseGuideUrl = '/api/exercise-guide'
 
 export function deleteExercise(id: string): Promise<void> {
   return request<void>(`/api/exercises/${encodeURIComponent(id)}`, { method: 'DELETE' })

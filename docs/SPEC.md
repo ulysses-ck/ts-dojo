@@ -68,10 +68,21 @@ packages/shared: domain types + exercise parser
 ### 6.1 Exercise
 
 ```ts
+type ExerciseCategory =
+  | 'control-flow'
+  | 'data-structures'
+  | 'strings'
+  | 'functions'
+  | 'algorithms'
+  | 'math'
+  | 'async'
+  | 'parsing'
+
 interface Exercise {
   id: string            // /^[a-z0-9][a-z0-9-]*$/, primary key and URL segment
   title: string
   level: 'beginner' | 'intermediate' | 'advanced'
+  category: ExerciseCategory // primary topic; defaults to "data-structures"
   language: string      // runtime id; defaults to "typescript"
   tags: string[]
   summary: string
@@ -102,6 +113,7 @@ Drizzle defines one table, `exercises`:
 | `id` | `text` | primary key |
 | `title` | `text` | |
 | `level` | `text` | `Level` |
+| `category` | `text` | `ExerciseCategory`; default `data-structures` |
 | `language` | `text` | runtime id |
 | `tags` | `jsonb` | `string[]` |
 | `summary` | `text` | default `''` |
@@ -125,8 +137,10 @@ Schema changes are committed as generated SQL migrations in
 - `/` redirects to `/exercises`.
 - `/exercises` lists all exercises grouped by level (`beginner`,
   `intermediate`, `advanced`), ordered by `sort_order`, then level, then title.
-- The catalog shows total progress (`solved / total`), solved badges, test counts
-  and a `Custom` marker for custom exercises.
+- The catalog shows total progress (`solved / total`), solved badges, test counts,
+  a category badge and a `Custom` marker for custom exercises.
+- Category chips filter the catalog; `All` restores the full list. Chips only
+  appear for categories present in the catalog.
 - Custom exercises can be deleted after confirmation; seed exercises cannot.
 - An empty catalog shows guidance to run `pnpm seed` or add an exercise.
 
@@ -157,18 +171,38 @@ Two paths produce the same validated exercise:
 1. **Seed**: `pnpm seed` reads `exercises/*.json`, parses them, applies
    migrations and inserts rows whose id is missing. Existing rows are not
    modified. The repository files remain the fixtures used by tests.
-2. **Runtime import**: the **Add exercise** dialog (`POST /api/exercises`) or a
-   direct API call. The exercise is stored with `origin: "custom"`.
+2. **Runtime import**: the **Add exercise** dialog (`POST /api/exercises` for one
+   exercise or `POST /api/exercises/bulk` for a batch) or a direct API call. The
+   exercise is stored with `origin: "custom"`.
 
-The ingestion gate runs for `POST` and `PUT`:
+The ingestion gate runs for `POST`, `PUT` and every item in a bulk request:
 
-1. `parseExercise` validates and normalizes the payload.
+1. `parseExercise` validates and normalizes the payload. A missing `category`
+   defaults to `data-structures`.
 2. The language must be supported.
 3. The reference solution is executed against every case; all must pass.
 4. The starter is executed; it must fail at least one case.
 
-Rejections return `400` with details. Duplicate ids return `409`. Seed rows return
-`403` for `PUT` and `DELETE`.
+Rejections return `400` with details. Duplicate ids return `409` for a single
+create. Seed rows return `403` for `PUT` and `DELETE`.
+
+#### Bulk import
+
+`POST /api/exercises/bulk` accepts 1–100 exercises as a bare array or as
+`{ "exercises": [...] }`. It uses partial success:
+
+- valid items are created;
+- duplicate ids are reported under `skipped` with `reason: "exists"` and are not
+  validated or overwritten;
+- invalid items are reported under `failed` with `index`, optional `id`, `error`
+  and `details`, without rolling back the rest.
+
+The response is `200` when the top-level payload is valid, even if some items
+fail. A malformed, empty or oversized top-level payload returns `400` and creates
+nothing.
+
+`PUT /api/exercises/:id` preserves the stored category when the payload omits
+it, so older clients cannot reset it accidentally.
 
 ### 7.4 Runner
 
@@ -221,13 +255,19 @@ Rejections return `400` with details. Duplicate ids return `409`. Seed rows retu
 | `GET` | `/api/exercises` | `ExerciseSummary[]` |
 | `GET` | `/api/exercises/:id` | `ExerciseDetail` (no tests); `?challenge=true` also omits `solution` |
 | `POST` | `/api/exercises` | `ExerciseDetail`, `201` |
-| `PUT` | `/api/exercises/:id` | `ExerciseDetail` |
+| `POST` | `/api/exercises/bulk` | `BulkExerciseResult`, `200`; per-item partial success |
+| `GET` | `/api/exercise-guide` | Markdown authoring guide, `text/markdown` |
+| `PUT` | `/api/exercises/:id` | `ExerciseDetail`; omitted `category` is preserved |
 | `DELETE` | `/api/exercises/:id` | `204` |
 | `POST` | `/api/exercises/:id/run` | `RunResult` |
 | `GET` | `/openapi` | Scalar documentation UI |
 | `GET` | `/openapi/json` | OpenAPI 3.1 document |
 
-- `ExerciseSummary` contains catalog fields, `origin` and `testCount`.
+- `ExerciseSummary` contains catalog fields (including `category`), `origin` and
+  `testCount`.
+- `BulkExerciseResult` is `{ total, created, skipped, failed }`; `created` holds
+  summaries, `skipped` holds `{ index, id, reason }` and `failed` holds
+  `{ index, id?, error, details }`.
 - `ExerciseDetail` adds `statement`, `entry`, `starter`, optional `solution` and
   `hints`. It never contains `tests`. `solution` is absent when the request uses
   `challenge=true`.

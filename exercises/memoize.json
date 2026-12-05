@@ -2,6 +2,7 @@
   "id": "memoize",
   "title": "Memoize",
   "level": "intermediate",
+  "category": "functions",
   "tags": [
     "closures",
     "cache",

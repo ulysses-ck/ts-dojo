@@ -2,6 +2,7 @@
   "id": "flatten-array",
   "title": "Flatten an array",
   "level": "beginner",
+  "category": "data-structures",
   "tags": [
     "recursion",
     "arrays",

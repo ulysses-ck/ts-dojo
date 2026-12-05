@@ -34,6 +34,13 @@
   gap: 8px;
 }
 
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 .title {
   margin: 0;
   font-size: 17px;
