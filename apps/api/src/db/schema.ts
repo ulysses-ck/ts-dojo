@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
-import type { ExerciseOrigin, Level, TestCase } from '@ts-dojo/shared'
+import type { ExerciseCategory, ExerciseOrigin, Level, TestCase } from '@ts-dojo/shared'
 
 /**
  * Content lives in PostgreSQL. The JSON files under `exercises/` are only a
@@ -10,6 +10,7 @@ export const exercises = pgTable('exercises', {
   id: text('id').primaryKey(),
   title: text('title').notNull(),
   level: text('level').$type<Level>().notNull(),
+  category: text('category').$type<ExerciseCategory>().notNull().default('data-structures'),
   language: text('language').notNull(),
   tags: jsonb('tags').$type<string[]>().notNull().default(sql`'[]'::jsonb`),
   summary: text('summary').notNull().default(''),

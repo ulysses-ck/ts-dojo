@@ -2,6 +2,7 @@
   "id": "fizzbuzz",
   "title": "FizzBuzz",
   "level": "beginner",
+  "category": "control-flow",
   "tags": [
     "strings",
     "loops",

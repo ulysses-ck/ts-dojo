@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import exampleExercise from '../../../examples/exercise.example.json'
+import { DEFAULT_CATEGORY, EXERCISE_CATEGORIES } from './categories'
 import { DEFAULT_LANGUAGE, parseExercise } from './parse-exercise'
 
 function baseExercise(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -46,10 +47,33 @@ describe('parseExercise', () => {
     expect(() => parseExercise(baseExercise({ tests: [{ name: 'empty' }] }))).toThrow(/args/)
   })
 
-  it('parses the documented example', () => {
+  it('defaults the category', () => {
+    expect(parseExercise(baseExercise()).category).toBe(DEFAULT_CATEGORY)
+  })
+
+  it('keeps an explicit category', () => {
+    expect(parseExercise(baseExercise({ category: 'math' })).category).toBe('math')
+  })
+
+  it('rejects an unknown category', () => {
+    expect(() => parseExercise(baseExercise({ category: 'cooking' }))).toThrow(/category/)
+  })
+
+  it('uses the provided fallback category', () => {
+    expect(parseExercise(baseExercise(), { defaultCategory: 'functions' }).category).toBe(
+      'functions',
+    )
+  })
+
+  it('exposes the eight categories', () => {
+    expect(EXERCISE_CATEGORIES).toHaveLength(8)
+  })
+
+  it('parses the documented example with its category', () => {
     const exercise = parseExercise(exampleExercise)
     expect(exercise.id).toBe('triple')
     expect(exercise.language).toBe('typescript')
+    expect(exercise.category).toBe('math')
     expect(exercise.tests.length).toBeGreaterThan(0)
   })
 })

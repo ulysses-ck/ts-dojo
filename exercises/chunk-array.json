@@ -2,6 +2,7 @@
   "id": "chunk-array",
   "title": "Chunk an array",
   "level": "beginner",
+  "category": "data-structures",
   "tags": ["arrays", "loops"],
   "summary": "Split a list into consecutive groups of a fixed size.",
   "statement": "Implement `chunk(items, size)`.\n\n## Signature\n\n```ts\nexport function chunk<T>(items: T[], size: number): T[][]\n```\n\nSplit `items` into consecutive arrays of length `size`. The last chunk may be shorter. An empty input returns an empty array.\n\n## Example\n\n```ts\nchunk([1, 2, 3, 4, 5], 2) // [[1, 2], [3, 4], [5]]\n```\n\n## Rules\n\n- `size` is always a positive integer.\n- Do not mutate `items`.\n",

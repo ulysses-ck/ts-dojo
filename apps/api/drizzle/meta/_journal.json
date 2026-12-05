@@ -8,6 +8,13 @@
       "when": 1796175051524,
       "tag": "0000_fine_raider",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796433781326,
+      "tag": "0001_sharp_stone_men",
+      "breakpoints": true
     }
   ]
 }

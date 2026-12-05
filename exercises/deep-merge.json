@@ -2,6 +2,7 @@
   "id": "deep-merge",
   "title": "Deep merge objects",
   "level": "advanced",
+  "category": "data-structures",
   "tags": ["objects", "recursion", "immutability"],
   "summary": "Merge two plain objects recursively without mutating either one.",
   "statement": "Implement `deepMerge(base, patch)`.\n\n## Signature\n\n```ts\nexport function deepMerge<T extends Record<string, unknown>>(\n  base: T,\n  patch: Record<string, unknown>,\n): T\n```\n\nReturn a new object with the values of `base` and `patch`. When both sides have a plain object for the same key, merge them recursively. Any other patch value (including arrays and primitives) replaces the base value.\n\n## Example\n\n```ts\ndeepMerge({ a: { b: 1, c: 2 } }, { a: { b: 3 } })\n// { a: { b: 3, c: 2 } }\n```\n\n## Rules\n\n- Do not mutate `base` or `patch`.\n- Arrays are replaced, not concatenated.\n- Assume the inputs contain only plain objects, arrays and JSON values.\n",

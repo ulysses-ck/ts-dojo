@@ -1,3 +1,5 @@
+import type { ExerciseCategory } from './categories'
+
 export type Level = 'beginner' | 'intermediate' | 'advanced'
 
 /** Where an exercise came from. Seed rows are imported once and never edited. */
@@ -32,6 +34,8 @@ export interface Exercise {
   id: string
   title: string
   level: Level
+  /** Primary topic of the exercise. */
+  category: ExerciseCategory
   /** Runtime that executes the exercise. Only `typescript` is supported today. */
   language: string
   tags: string[]
@@ -58,6 +62,7 @@ export interface ExerciseSummary {
   id: string
   title: string
   level: Level
+  category: ExerciseCategory
   language: string
   tags: string[]
   summary: string

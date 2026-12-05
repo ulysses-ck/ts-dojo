@@ -2,6 +2,7 @@
   "id": "parse-query-string",
   "title": "Parse a query string",
   "level": "intermediate",
+  "category": "parsing",
   "tags": ["strings", "objects", "url"],
   "summary": "Turn a URL query string into an object, including repeated keys.",
   "statement": "Implement `parseQuery(input)`.\n\n## Signature\n\n```ts\nexport function parseQuery(input: string): Record<string, string | string[]>\n```\n\nParse a query string into an object.\n\n## Rules\n\n- A leading `?` is optional and ignored.\n- Pairs are separated by `&`; empty pairs are ignored.\n- Keys and values are decoded with `decodeURIComponent`, after turning `+` into a space.\n- A key without `=` maps to an empty string.\n- Repeated keys become an array of values in input order.\n- An empty query returns `{}`.\n\n## Example\n\n```ts\nparseQuery('?a=1&a=2&q=hello+world')\n// { a: ['1', '2'], q: 'hello world' }\n```\n",

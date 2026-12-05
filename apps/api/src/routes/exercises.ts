@@ -167,6 +167,7 @@ function summarize(record: ExerciseRecord) {
     id: record.id,
     title: record.title,
     level: record.level,
+    category: record.category,
     language: record.language,
     tags: record.tags,
     summary: record.summary,

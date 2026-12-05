@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY, EXERCISE_CATEGORIES, type ExerciseCategory } from './categories'
 import type { Exercise, Level, TestCase } from './types'
 
 const LEVELS: readonly Level[] = ['beginner', 'intermediate', 'advanced']
@@ -7,12 +8,17 @@ const LANGUAGE_PATTERN = /^[a-z0-9][a-z0-9-]*$/
 /** Default runtime for exercises that do not declare one. */
 export const DEFAULT_LANGUAGE = 'typescript'
 
+export interface ParseExerciseOptions {
+  /** Category used when the payload omits the field. */
+  defaultCategory?: ExerciseCategory
+}
+
 /**
  * Validates a raw exercise (for example, the JSON a person or an agent pastes)
  * and returns a normalized copy. Throws an `Error` that points at the offending
  * field.
  */
-export function parseExercise(input: unknown): Exercise {
+export function parseExercise(input: unknown, options: ParseExerciseOptions = {}): Exercise {
   if (!isRecord(input)) {
     throw new Error('An exercise must be a JSON object.')
   }
@@ -57,6 +63,7 @@ export function parseExercise(input: unknown): Exercise {
     id,
     title: readString(input, 'title', { required: true }),
     level: level as Level,
+    category: readCategory(input, options.defaultCategory ?? DEFAULT_CATEGORY),
     language,
     tags,
     summary: readString(input, 'summary', { fallback: '' }),
@@ -68,6 +75,18 @@ export function parseExercise(input: unknown): Exercise {
     tests: testsRaw.map((test, index) => parseTestCase(test, index)),
     ...(order === undefined ? {} : { order }),
   }
+}
+
+function readCategory(
+  record: Record<string, unknown>,
+  fallback: ExerciseCategory,
+): ExerciseCategory {
+  const value = record.category
+  if (value === undefined) return fallback
+  if (typeof value !== 'string' || !EXERCISE_CATEGORIES.includes(value as ExerciseCategory)) {
+    throw new Error(`The "category" field must be one of: ${EXERCISE_CATEGORIES.join(', ')}.`)
+  }
+  return value as ExerciseCategory
 }
 
 function parseTestCase(input: unknown, index: number): TestCase {
