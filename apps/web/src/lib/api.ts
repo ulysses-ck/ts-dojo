@@ -4,6 +4,8 @@ import type {
   ExerciseDetail,
   ExerciseSummary,
   RunResult,
+  Submission,
+  SubmissionPage,
 } from '@ts-dojo/shared'
 
 /** Error thrown by the API client, carrying the server's structured details. */
@@ -88,4 +90,43 @@ export function runExerciseCode(
     method: 'POST',
     body: JSON.stringify({ code, ...(challenge ? { challenge: true } : {}) }),
   })
+}
+
+export function createExerciseSubmission(
+  id: string,
+  code: string,
+  challenge = false,
+): Promise<Submission> {
+  return request<Submission>(
+    `/api/exercises/${encodeURIComponent(id)}/submissions`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ code, ...(challenge ? { challenge: true } : {}) }),
+    },
+  )
+}
+
+export function listExerciseSubmissions(
+  id: string,
+  options: { limit?: number; offset?: number } = {},
+): Promise<SubmissionPage> {
+  const params = new URLSearchParams()
+  if (options.limit !== undefined) params.set('limit', String(options.limit))
+  if (options.offset !== undefined) params.set('offset', String(options.offset))
+
+  const query = params.toString()
+  return request<SubmissionPage>(
+    `/api/exercises/${encodeURIComponent(id)}/submissions${query ? `?${query}` : ''}`,
+  )
+}
+
+export function getSubmission(id: string): Promise<Submission> {
+  return request<Submission>(`/api/submissions/${encodeURIComponent(id)}`)
+}
+
+export function clearExerciseSubmissions(id: string): Promise<void> {
+  return request<void>(
+    `/api/exercises/${encodeURIComponent(id)}/submissions`,
+    { method: 'DELETE' },
+  )
 }
