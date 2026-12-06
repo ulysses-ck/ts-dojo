@@ -11,6 +11,7 @@ import { UnsupportedLanguageError } from './runner/languages'
 import { PistonError } from './runner/piston'
 import { exerciseRoutes } from './routes/exercises'
 import { healthRoutes } from './routes/health'
+import { submissionRoutes } from './routes/submissions'
 
 const DIST_DIRECTORY = fileURLToPath(new URL('../../web/dist', import.meta.url))
 
@@ -82,6 +83,7 @@ export function createApp() {
     })
     .use(healthRoutes)
     .use(exerciseRoutes)
+    .use(submissionRoutes)
 
   if (config.serveStatic && existsSync(DIST_DIRECTORY)) {
     app.get('/*', ({ params }) => serveWeb(params as unknown as Record<string, string>))
