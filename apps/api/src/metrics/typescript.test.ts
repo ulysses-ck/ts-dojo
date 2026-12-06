@@ -76,8 +76,8 @@ describe('typescript cognitive complexity', () => {
     const metrics = analyze('function f() {}')
     expect(metrics.provider).toBe('typescript')
     expect(metrics.version).toBe(1)
-    expect(metrics.estimatedTime).toBe('unknown')
-    expect(metrics.estimatedSpace).toBe('unknown')
+    expect(metrics.estimatedTime).toBe('O(1)')
+    expect(metrics.estimatedSpace).toBe('O(1)')
   })
 })
 

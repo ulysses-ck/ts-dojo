@@ -1,5 +1,6 @@
 import ts from 'typescript'
 import type { MetricLevel, SubmissionMetrics } from '@ts-dojo/shared'
+import { estimateBigO } from './big-o'
 import type { MetricsProvider } from './types'
 
 /** Sonar-like thresholds for the maximum function score. */
@@ -209,14 +210,15 @@ function analyze(code: string): SubmissionMetrics {
     (maximum, scope) => Math.max(maximum, scope.score),
     0,
   )
+  const estimate = estimateBigO(sourceFile)
 
   return {
     provider: 'typescript',
     version: 1,
     cognitiveComplexity,
     cognitiveLevel: levelFor(cognitiveComplexity),
-    estimatedTime: 'unknown',
-    estimatedSpace: 'unknown',
+    estimatedTime: estimate.time,
+    estimatedSpace: estimate.space,
   }
 }
 
