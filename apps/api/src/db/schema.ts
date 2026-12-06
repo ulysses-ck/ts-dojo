@@ -1,6 +1,25 @@
 import { sql } from 'drizzle-orm'
-import { integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
-import type { ExerciseCategory, ExerciseOrigin, Level, TestCase } from '@ts-dojo/shared'
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core'
+import type {
+  CaseResult,
+  ExerciseCategory,
+  ExerciseOrigin,
+  Level,
+  RunResult,
+  SubmissionMetrics,
+  SubmissionStatus,
+  SubmissionTargetKind,
+  TestCase,
+} from '@ts-dojo/shared'
 
 /**
  * Content lives in PostgreSQL. The JSON files under `exercises/` are only a
@@ -28,3 +47,39 @@ export const exercises = pgTable('exercises', {
 
 export type ExerciseRow = typeof exercises.$inferSelect
 export type NewExerciseRow = typeof exercises.$inferInsert
+
+/**
+ * Immutable submission snapshots. The target is polymorphic so the same table
+ * can serve exercises now and robot puzzles later; there is no foreign key, so
+ * deletion is handled in the repository transaction.
+ */
+export const submissions = pgTable(
+  'submissions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    targetKind: text('target_kind').$type<SubmissionTargetKind>().notNull(),
+    targetId: text('target_id').notNull(),
+    language: text('language').notNull(),
+    code: text('code').notNull(),
+    status: text('status').$type<SubmissionStatus>().notNull(),
+    kind: text('kind').$type<RunResult['kind']>().notNull(),
+    cases: jsonb('cases').$type<CaseResult[]>().notNull(),
+    testCount: integer('test_count').notNull(),
+    passedCount: integer('passed_count').notNull(),
+    durationMs: integer('duration_ms').notNull(),
+    error: text('error'),
+    metrics: jsonb('metrics').$type<SubmissionMetrics | null>(),
+    challenge: boolean('challenge').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('submissions_target_created_idx').on(
+      table.targetKind,
+      table.targetId,
+      table.createdAt,
+    ),
+  ],
+)
+
+export type SubmissionRow = typeof submissions.$inferSelect
+export type NewSubmissionRow = typeof submissions.$inferInsert

@@ -1,4 +1,5 @@
 import {
+  and,
   asc,
   eq,
   sql,
@@ -12,7 +13,12 @@ import type {
 } from '@ts-dojo/shared'
 import { conflict } from '../errors'
 import { db } from './client'
-import { exercises, type ExerciseRow, type NewExerciseRow } from './schema'
+import {
+  exercises,
+  submissions,
+  type ExerciseRow,
+  type NewExerciseRow,
+} from './schema'
 
 export async function listExerciseSummaries(): Promise<ExerciseSummary[]> {
   const rows = await db
@@ -125,12 +131,23 @@ export async function updateExercise(record: ExerciseRecord): Promise<ExerciseRe
 }
 
 export async function deleteExercise(id: string): Promise<ExerciseOrigin | undefined> {
-  const [row] = await db
-    .delete(exercises)
-    .where(eq(exercises.id, id))
-    .returning({ origin: exercises.origin })
+  return db.transaction(async (tx) => {
+    await tx
+      .delete(submissions)
+      .where(
+        and(
+          eq(submissions.targetKind, 'exercise'),
+          eq(submissions.targetId, id),
+        ),
+      )
 
-  return row?.origin
+    const [row] = await tx
+      .delete(exercises)
+      .where(eq(exercises.id, id))
+      .returning({ origin: exercises.origin })
+
+    return row?.origin
+  })
 }
 
 function toInsert(record: ExerciseRecord): NewExerciseRow {
