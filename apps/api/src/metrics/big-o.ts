@@ -35,6 +35,7 @@ const ITERATION_METHODS = new Set([
   'findIndex',
   'findLast',
   'findLastIndex',
+  'from',
 ])
 
 function unknownTime(): TimeComplexity {
@@ -212,10 +213,15 @@ function isLogLoop(node: ts.IterationStatement): boolean {
 }
 
 function callMethodName(node: ts.CallExpression): string | null {
-  if (ts.isPropertyAccessExpression(node.expression)) {
-    return node.expression.name.text
+  if (!ts.isPropertyAccessExpression(node.expression)) return null
+
+  const name = node.expression.name.text
+  if (name === 'from') {
+    const target = node.expression.expression
+    return ts.isIdentifier(target) && target.text === 'Array' ? 'from' : null
   }
-  return null
+
+  return name
 }
 
 interface RegionResult {

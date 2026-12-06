@@ -55,7 +55,8 @@ export function buildSubmissionRecord(
     cases: result.cases,
     testCount: input.testCount,
     passedCount,
-    durationMs: result.durationMs,
+    // The runner reports fractional milliseconds; the column stores integers.
+    durationMs: Math.round(result.durationMs),
     ...(result.error ? { error: result.error } : {}),
     // Metrics only describe code that compiled and ran; errors carry null.
     metrics: result.kind === 'ok' ? input.metrics : null,

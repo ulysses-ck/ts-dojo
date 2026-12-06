@@ -123,6 +123,14 @@ describe('buildSubmissionRecord', () => {
     expect(record.cases).toHaveLength(2)
   })
 
+  it('rounds fractional durations to integer milliseconds', () => {
+    const record = buildSubmissionRecord(
+      input(ok([passingCase()], 2.6), { testCount: 1 }),
+    )
+
+    expect(record.durationMs).toBe(3)
+  })
+
   it('records a failing submission', () => {
     const record = buildSubmissionRecord(
       input(ok([passingCase(), failingCase()]), { testCount: 2 }),

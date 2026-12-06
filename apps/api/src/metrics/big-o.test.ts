@@ -90,6 +90,15 @@ describe('estimated time complexity', () => {
     },
   )
 
+  it('is O(n) for Array.from', () => {
+    const code = `
+      function f(n: number) {
+        return Array.from({ length: n }, (_, index) => index)
+      }
+    `
+    expect(analyze(code).estimatedTime).toBe('O(n)')
+  })
+
   it('multiplies a loop and a traversal', () => {
     const code = `
       function f(xs: number[]) {
