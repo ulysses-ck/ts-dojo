@@ -453,7 +453,7 @@ describe('replayPuzzle', () => {
       { index: 1, action: 'collect', x: 1, y: 0, direction: 'east', collected: 'key' },
       { index: 2, action: 'turnLeft', x: 1, y: 0, direction: 'north' },
       { index: 3, action: 'move', x: 1, y: 0, direction: 'north', blocked: true },
-      { index: 4, action: 'move', x: 1, y: 1, direction: 'north', blocked: true },
+      { index: 4, action: 'move', x: 1, y: 0, direction: 'north', blocked: true },
     ])
     expect(checks.map((check) => check.name)).toEqual([
       'Reach the goal',
@@ -1995,7 +1995,7 @@ puzzles: {
 },
 ```
 
-Keep the rest of the `puzzles` section for Task 11.
+Keep the rest of the `puzzles` section for Tasks 11 and 12.
 
 - [ ] **Step 2: Add `scope` to `ResultsPanel`**
 
