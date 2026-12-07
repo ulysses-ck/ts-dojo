@@ -53,7 +53,13 @@ export function SubmissionHistory({ state, onRestore }: SubmissionHistoryProps) 
     select,
     loadMore,
     refresh,
+    clear,
   } = state
+
+  function handleClear() {
+    if (!window.confirm(t.history.clearConfirm)) return
+    void clear()
+  }
 
   const errorBox = error && (
     <div className={styles.errorBox} role="alert">
@@ -71,6 +77,11 @@ export function SubmissionHistory({ state, onRestore }: SubmissionHistoryProps) 
         <h2 className={styles.title}>{t.history.title}</h2>
         {total > 0 && (
           <span className={styles.count}>{t.history.count(items.length, total)}</span>
+        )}
+        {items.length > 0 && (
+          <Button variant="ghost" onClick={handleClear} disabled={isLoading}>
+            {t.history.clear}
+          </Button>
         )}
       </header>
 

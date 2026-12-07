@@ -106,6 +106,9 @@ export const en = {
     loadingMore: 'Loading older submissions…',
     loadMore: 'Load more',
     retry: 'Try again',
+    clear: 'Clear history',
+    clearConfirm:
+      'Delete every submission for this exercise? This cannot be undone.',
     error: 'The history could not be loaded.',
     count: (shown: number, total: number) => `${shown} of ${total}`,
     status: {
