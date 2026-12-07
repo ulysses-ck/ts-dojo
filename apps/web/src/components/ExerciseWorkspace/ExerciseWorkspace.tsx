@@ -33,12 +33,14 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
     active: challengeActive,
     toggle: toggleChallenge,
   } = useChallengeMode(exercise.id)
-  const { result, isRunning, runTests, clearResult } = useExerciseRunner({
-    exercise,
-    code,
-    challengeActive,
-    onRunStart: results.open,
-  })
+  const { result, isRunning, mode, error, runTests, submitSolution, clearResult } =
+    useExerciseRunner({
+      exercise,
+      code,
+      challengeActive,
+      onRunStart: results.open,
+    })
+  const isSubmitting = mode === 'submit'
 
   useDraft(exercise.id, code)
 
@@ -98,6 +100,7 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
               challengeActive={challengeActive}
               hasSolution={Boolean(exercise.solution)}
               isRunning={isRunning}
+              isSubmitting={isSubmitting}
               resultsOpen={results.isOpen}
               focusMode={focusMode}
               onToggleChallenge={handleChallengeToggle}
@@ -106,7 +109,15 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
               onReset={handleReset}
               onSolution={handleSolution}
               onRun={() => void runTests()}
+              onSubmit={() => void submitSolution()}
             />
+
+            {error && (
+              <p className={styles.runError} role="alert">
+                <span className={styles.runErrorLabel}>{t.exercise.submitError}</span>
+                {error}
+              </p>
+            )}
 
             <CodeEditor
               value={code}

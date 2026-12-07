@@ -9,6 +9,7 @@ interface EditorToolbarProps {
   challengeActive: boolean
   hasSolution: boolean
   isRunning: boolean
+  isSubmitting: boolean
   resultsOpen: boolean
   focusMode: boolean
   onToggleChallenge: () => void
@@ -17,6 +18,7 @@ interface EditorToolbarProps {
   onReset: () => void
   onSolution: () => void
   onRun: () => void
+  onSubmit: () => void
 }
 
 export function EditorToolbar({
@@ -25,6 +27,7 @@ export function EditorToolbar({
   challengeActive,
   hasSolution,
   isRunning,
+  isSubmitting,
   resultsOpen,
   focusMode,
   onToggleChallenge,
@@ -33,8 +36,10 @@ export function EditorToolbar({
   onReset,
   onSolution,
   onRun,
+  onSubmit,
 }: EditorToolbarProps) {
   const { t } = useI18n()
+  const busy = isRunning || isSubmitting
 
   return (
     <div className={styles.toolbar}>
@@ -88,12 +93,15 @@ export function EditorToolbar({
           </Button>
         )}
         <Button
-          variant="primary"
+          variant="ghost"
           onClick={onRun}
-          disabled={isRunning}
+          disabled={busy}
           shortcut={t.exercise.runShortcut}
         >
-          {isRunning ? t.exercise.running : t.exercise.run}
+          {isRunning && !isSubmitting ? t.exercise.running : t.exercise.run}
+        </Button>
+        <Button variant="primary" onClick={onSubmit} disabled={busy}>
+          {isSubmitting ? t.exercise.submitting : t.exercise.submit}
         </Button>
       </div>
     </div>

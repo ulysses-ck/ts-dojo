@@ -27,6 +27,22 @@
   border-right: 1px solid var(--border);
 }
 
+.runError {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 12px;
+}
+
+.runErrorLabel {
+  font-weight: 600;
+}
+
 @media (max-width: 1180px) {
   .workspace {
     grid-template-columns: 210px minmax(0, 1fr);
