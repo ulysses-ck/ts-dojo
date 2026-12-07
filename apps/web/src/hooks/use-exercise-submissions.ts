@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { SubmissionSummary } from '@ts-dojo/shared'
-import { clearExerciseSubmissions, listExerciseSubmissions } from '../lib/api'
+import type { Submission, SubmissionSummary } from '@ts-dojo/shared'
+import {
+  ApiRequestError,
+  clearExerciseSubmissions,
+  getSubmission,
+  listExerciseSubmissions,
+} from '../lib/api'
 
 const PAGE_SIZE = 50
 
@@ -16,13 +21,19 @@ export interface ExerciseSubmissionsState {
   loadMore: () => Promise<void>
   refresh: () => Promise<void>
   clear: () => Promise<void>
+  detail: Submission | null
+  isDetailLoading: boolean
+  detailError: string | null
+  detailNotFound: boolean
+  getDetail: (id: string) => Promise<Submission | null>
 }
 
 /**
  * Loads one exercise's submissions newest first. The first page is fetched
  * only when the history panel is enabled; the list is kept afterwards so
  * switching panels does not lose it. Every request carries an id so a slow
- * response cannot overwrite a newer one.
+ * response cannot overwrite a newer one. Details are cached by submission id
+ * because submissions are immutable.
  */
 export function useExerciseSubmissions(
   exerciseId: string,
@@ -35,7 +46,14 @@ export function useExerciseSubmissions(
   const [error, setError] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
+  const [detail, setDetail] = useState<Submission | null>(null)
+  const [isDetailLoading, setIsDetailLoading] = useState(false)
+  const [detailError, setDetailError] = useState<string | null>(null)
+  const [detailNotFound, setDetailNotFound] = useState(false)
+
   const requestIdRef = useRef(0)
+  const detailRequestIdRef = useRef(0)
+  const detailCacheRef = useRef(new Map<string, Submission>())
   const loadedRef = useRef(false)
   const itemsRef = useRef(items)
   itemsRef.current = items
@@ -94,7 +112,76 @@ export function useExerciseSubmissions(
     void loadPage(0, true)
   }, [enabled, loadPage])
 
-  const select = useCallback((id: string) => setSelectedId(id), [])
+  const select = useCallback((id: string) => {
+    // Invalidate any in-flight detail request so it cannot replace this pick.
+    detailRequestIdRef.current += 1
+    const cached = detailCacheRef.current.get(id)
+    setSelectedId(id)
+    setDetail(cached ?? null)
+    setDetailError(null)
+    setDetailNotFound(false)
+    setIsDetailLoading(!cached)
+  }, [])
+
+  /** Returns a cached submission or fetches it, without touching the selection. */
+  const getDetail = useCallback(async (id: string): Promise<Submission | null> => {
+    const cached = detailCacheRef.current.get(id)
+    if (cached) return cached
+
+    try {
+      const submission = await getSubmission(id)
+      detailCacheRef.current.set(id, submission)
+      return submission
+    } catch {
+      return null
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!selectedId) {
+      detailRequestIdRef.current += 1
+      setDetail(null)
+      setDetailError(null)
+      setDetailNotFound(false)
+      setIsDetailLoading(false)
+      return
+    }
+
+    const cached = detailCacheRef.current.get(selectedId)
+    if (cached) {
+      detailRequestIdRef.current += 1
+      setDetail(cached)
+      setDetailError(null)
+      setDetailNotFound(false)
+      setIsDetailLoading(false)
+      return
+    }
+
+    const requestId = detailRequestIdRef.current + 1
+    detailRequestIdRef.current = requestId
+    setDetail(null)
+    setDetailError(null)
+    setDetailNotFound(false)
+    setIsDetailLoading(true)
+
+    getSubmission(selectedId)
+      .then((submission) => {
+        if (requestId !== detailRequestIdRef.current) return
+        detailCacheRef.current.set(selectedId, submission)
+        setDetail(submission)
+      })
+      .catch((caught) => {
+        if (requestId !== detailRequestIdRef.current) return
+        if (caught instanceof ApiRequestError && caught.status === 404) {
+          setDetailNotFound(true)
+          return
+        }
+        setDetailError(caught instanceof Error ? caught.message : String(caught))
+      })
+      .finally(() => {
+        if (requestId === detailRequestIdRef.current) setIsDetailLoading(false)
+      })
+  }, [selectedId])
 
   const clear = useCallback(async () => {
     const requestId = requestIdRef.current + 1
@@ -105,6 +192,7 @@ export function useExerciseSubmissions(
     try {
       await clearExerciseSubmissions(exerciseId)
       if (requestId !== requestIdRef.current) return
+      detailCacheRef.current.clear()
       setItems([])
       setTotal(0)
       setSelectedId(null)
@@ -129,5 +217,10 @@ export function useExerciseSubmissions(
     loadMore,
     refresh,
     clear,
+    detail,
+    isDetailLoading,
+    detailError,
+    detailNotFound,
+    getDetail,
   }
 }

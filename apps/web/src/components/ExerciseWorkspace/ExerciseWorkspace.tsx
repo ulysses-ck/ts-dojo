@@ -27,7 +27,8 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
   const [code, setCode] = useState(() => getProgress()[exercise.id]?.code ?? exercise.starter)
   const [isStatementOpen, setIsStatementOpen] = useState(true)
   const [focusMode, setFocusMode] = useState(false)
-  const { panel, openResults, toggleResults, toggleHistory } = useWorkspacePanel()
+  const { panel, openResults, toggleResults, toggleHistory, close } =
+    useWorkspacePanel()
   const submissions = useExerciseSubmissions(exercise.id, {
     enabled: panel === 'history',
   })
@@ -70,6 +71,12 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
     if (isSolved) return
     clearResult()
     toggleChallenge()
+  }
+
+  function handleRestore(nextCode: string) {
+    setCode(nextCode)
+    clearResult()
+    close()
   }
 
   return (
@@ -143,7 +150,9 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
             />
           )}
 
-          {panel === 'history' && <SubmissionHistory state={submissions} />}
+          {panel === 'history' && (
+            <SubmissionHistory state={submissions} onRestore={handleRestore} />
+          )}
         </div>
       </div>
     </div>
