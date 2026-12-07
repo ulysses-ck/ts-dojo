@@ -62,6 +62,10 @@ packages/shared: domain types + exercise parser
   Piston and parses results.
 - **Harness**: the small runtime embedded in the sandbox program that executes
   cases and prints a result marker.
+- **Submission**: an immutable snapshot of one solution run, stored server-side
+  with its code, per-case result, status, duration, language and metrics.
+- **Metrics**: static estimates attached to a submission. Big O is explicitly
+  approximate and the UI labels it as estimated.
 
 ## 6. Data model
 
@@ -106,7 +110,9 @@ interface TestCase {
 
 ### 6.2 PostgreSQL
 
-Drizzle defines one table, `exercises`:
+Drizzle defines two tables, `exercises` and `submissions`.
+
+#### Exercises
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -126,6 +132,31 @@ Drizzle defines one table, `exercises`:
 | `sort_order` | `integer` | nullable |
 | `origin` | `text` | `seed` or `custom` |
 | `created_at` / `updated_at` | `timestamptz` | |
+
+#### Submissions
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `uuid` | primary key |
+| `target_kind` | `text` | `exercise` now, `puzzle` later |
+| `target_id` | `text` | exercise id today |
+| `language` | `text` | runtime id |
+| `code` | `text` | submitted source |
+| `status` | `text` | `passed`, `failed` or `error` |
+| `kind` | `text` | `RunResult['kind']` |
+| `cases` | `jsonb` | `CaseResult[]`, possibly redacted for Challenge |
+| `test_count` | `integer` | |
+| `passed_count` | `integer` | |
+| `duration_ms` | `integer` | measured runner duration, rounded |
+| `error` | `text` | nullable |
+| `metrics` | `jsonb` | nullable `SubmissionMetrics` |
+| `challenge` | `boolean` | default `false` |
+| `created_at` | `timestamptz` | |
+
+The target is polymorphic so the same table can serve robot puzzles later.
+There is no foreign key from `submissions` to `exercises`; the delete route
+removes a custom exercise's submissions in the same transaction. An index on
+`(target_kind, target_id, created_at)` serves the history query.
 
 Schema changes are committed as generated SQL migrations in
 `apps/api/drizzle/` and applied on API startup.
@@ -150,14 +181,26 @@ Schema changes are committed as generated SQL migrations in
   the not-found page.
 - Layout: exercise navigation, collapsible statement with hints, editor and
   results panel.
-- Actions: run tests, reset to starter (confirm), reveal reference solution
-  (confirm, disabled when absent), toggle Challenge mode.
-- `Ctrl/Cmd + Enter` runs the tests.
+- Actions: run tests, submit the solution, reset to starter (confirm), reveal
+  reference solution (confirm, disabled when absent), toggle Challenge mode.
+- `Ctrl/Cmd + Enter` runs the tests. **Run tests** never persists anything;
+  **Submit solution** re-executes the code and stores an immutable submission.
 - The editor restores the last draft for that exercise, otherwise the starter.
+- The right-hand panel switches between **Results** and **History**; only one is
+  open at a time and the choice is persisted locally. Run and Submit open Results.
 - Results show status per case, duration, expected/received values when relevant,
-  console output and non-OK states (compile error, timeout, sandbox error).
-- Reaching all passing tests marks the exercise as solved. Solved status is
-  sticky until progress is cleared.
+  console output and non-OK states (compile error, timeout, sandbox error). A
+  submission is converted to the same result shape, so both actions render the
+  same panel.
+- History lists submissions newest first, 50 per page with **Load more**.
+  Selecting one shows its code, cases, language, timestamp, measured duration and
+  estimated metrics, plus a line diff against an older submission. **Restore**
+  replaces the editor with the stored code after confirmation and creates no
+  submission. **Clear history** deletes that exercise's submissions after
+  confirmation; the draft, solved state and Challenge flag are untouched.
+- Reaching all passing tests through Run or Submit marks the exercise as solved.
+  A failed submission does not change solved state. Solved status is sticky until
+  progress is cleared.
 - Challenge mode is a per-exercise blind solve: while it is on and the exercise
   is unsolved, the API omits the reference solution and the run response omits
   test names, expected/received values and value-mismatch messages. Statement
@@ -238,12 +281,19 @@ it, so older clients cannot reset it accidentally.
 
 ### 7.5 Persistence
 
-- Exercise content lives only in PostgreSQL.
+- Exercise content and submission history live in PostgreSQL.
 - Drafts, solved state and the per-exercise Challenge flag live in
   `localStorage` under `ts-dojo:progress:v1`, read through
   `useSyncExternalStore`. The flag is browser state, not exercise content, so it
   never goes to PostgreSQL.
-- Deleting a custom exercise clears its local draft and solved state.
+- Run never writes. Submit always re-executes and stores the result, including
+  failures; there is no run token or cached result in V1.
+- Clearing history deletes submissions only; it does not touch the draft or
+  solved state.
+- Deleting a custom exercise deletes its submissions in the same transaction and
+  clears its local draft and solved state. Seed rows stay protected.
+- The selected Results/History panel is a local preference stored under
+  `ts-dojo:workspace-panel`.
 - The selected locale, if a second locale is added, follows the same local
   preference pattern.
 
@@ -260,6 +310,10 @@ it, so older clients cannot reset it accidentally.
 | `PUT` | `/api/exercises/:id` | `ExerciseDetail`; omitted `category` is preserved |
 | `DELETE` | `/api/exercises/:id` | `204` |
 | `POST` | `/api/exercises/:id/run` | `RunResult` |
+| `POST` | `/api/exercises/:id/submissions` | `Submission`, `201`; executes and stores |
+| `GET` | `/api/exercises/:id/submissions` | `SubmissionPage`; newest first |
+| `DELETE` | `/api/exercises/:id/submissions` | `204`; idempotent |
+| `GET` | `/api/submissions/:id` | `Submission` |
 | `GET` | `/openapi` | Scalar documentation UI |
 | `GET` | `/openapi/json` | OpenAPI 3.1 document |
 
@@ -275,13 +329,114 @@ it, so older clients cannot reset it accidentally.
   returns cases with only `status` and `durationMs` (plus the submitted code's
   own `message` for `error` cases). A run that passes every case is returned in
   full with `revealed: true`.
+- `POST /api/exercises/:id/submissions` accepts the same `{ code, challenge? }`
+  body. It always executes the code and stores a `Submission`; a Piston failure
+  returns `502` and stores nothing. Metrics analysis is best effort: `metrics` is
+  `null` when the language has no provider or the provider fails.
+- `GET /api/exercises/:id/submissions` accepts `limit` (1–200, default 50) and
+  `offset` (default 0) and returns `SubmissionPage`
+  `{ items, total, limit, offset }`, ordered by `created_at` descending.
+- `DELETE /api/exercises/:id/submissions` deletes only that exercise's
+  submissions and returns `204` even when the history is already empty.
+- `SubmissionSummary` omits `code` and `cases`; `Submission` adds both plus the
+  optional `error`.
 - Errors use `{ error: string, details?: string[] }` with appropriate status
   codes (`400`, `403`, `404`, `409`, `502`).
 - Elysia request schemas (TypeBox) generate the OpenAPI request bodies. There is
   no generated API client; the web app imports its types from
   `@ts-dojo/shared`.
 
-### 7.7 Internationalization and accessibility
+### 7.7 Submissions and history
+
+- A submission's `status` is `passed` when the run is `ok`, has at least one case
+  and every case passed; `failed` when it is `ok` but some case failed; `error`
+  for `compile-error`, `timeout` and `worker-error`.
+- Submit and Run share the runner and the all-green predicate. Only Submit writes.
+- The list is ordered newest first. The detail loads on selection and is cached
+  by id because submissions are immutable.
+- A line diff compares a submission with an older one. The default baseline is
+  the immediately previous submission; the selector offers the older submissions
+  already loaded. Diff lines carry explicit `-`/`+` markers, not colour alone.
+- Restore copies stored code into the editor after confirmation, clears the
+  current result and closes History. It creates no submission.
+- Clear history is confirmed and idempotent. It leaves the draft, solved state
+  and Challenge flag untouched.
+
+#### Challenge redaction
+
+- Redaction happens before the row is built. A failed Challenge submission stores
+  only `status` and `durationMs`, plus the submitted code's own `error` message
+  when the case errored. Names, expected values, received values and
+  value-mismatch messages are never stored.
+- A passing Challenge submission stores the full result because
+  `applyChallenge` returns it with `revealed: true`. The UI uses the existing
+  hidden-details copy when a stored submission has `challenge: true` and
+  `status !== 'passed'`.
+- Non-`ok` results are stored unchanged because they describe the submission
+  itself.
+
+#### Deletion cascade
+
+- Deleting a custom exercise removes its submissions in the same transaction.
+  Seed exercises still return `403` and keep their history.
+- Old submissions remain immutable if the exercise's tests are edited later.
+
+### 7.8 Metrics
+
+Metrics are best effort and never block a submission. The provider reports a
+Sonar-like cognitive complexity score and a static estimated Big O. The UI shows
+them only for `ok` submissions; the measured `durationMs` is always shown
+separately.
+
+#### Cognitive complexity
+
+The TypeScript provider parses the source with `ts.createSourceFile` and
+implements a Sonar-like model:
+
+- Count branching and loops: `if`, `else`, `else if`, ternary, `switch`, `for`,
+  `for-in`, `for-of`, `while`, `do-while`, `catch`, labelled `break` and labelled
+  `continue`.
+- Add a nesting increment for each counted structure nested inside another.
+- Count each sequence of `&&`, `||` or `??` once.
+- Add one for direct recursion.
+- Score each function separately and count top-level code as a synthetic scope.
+- Report the maximum scope score as `cognitiveComplexity`.
+
+| Score | Level |
+| --- | --- |
+| 0–5 | `low` |
+| 6–15 | `medium` |
+| 16+ | `high` |
+
+This is Sonar-like, not a byte-for-byte reimplementation. The provider version
+records the heuristic version.
+
+#### Estimated Big O
+
+The estimate is static and approximate: no input generation, curve fitting or
+runtime sampling. Time classes are `O(1)`, `O(log n)`, `O(n)`, `O(n log n)`,
+`O(n^2)`, `O(n^3)`, `O(2^n)`, `O(n!)` and `unknown`.
+
+- Sequential statements do not multiply; nested loops multiply.
+- One loop level is `O(n)`, two `O(n^2)`, three `O(n^3)`; deeper is `unknown`.
+- A loop that halves or doubles its counter with a constant body is `O(log n)`.
+- `.sort()` contributes `O(n log n)`.
+- `.map`, `.filter`, `.reduce`, `.forEach`, `Array.from` and similar traversals
+  contribute `O(n)` each; nesting multiplies.
+- Direct recursion with one self-call is at least `O(n)`; two or more self-calls
+  are `O(2^n)`. Recursion combined with loops is `unknown`.
+
+The UI labels these as **Estimated** and prefixes Big O with `~`.
+
+#### Provider contract
+
+`SubmissionMetrics` is language-agnostic:
+`{ provider, version, cognitiveComplexity, cognitiveLevel, estimatedTime,
+estimatedSpace }`. The service and the shared contract never import the
+TypeScript compiler; only the TypeScript provider does. A language without a
+provider stores `metrics: null`. Robot puzzles store `metrics: null` in V1.
+
+### 7.9 Internationalization and accessibility
 
 - Every UI string comes from a typed catalog
   (`apps/web/src/i18n/en.ts`); no copy is hardcoded in components.
@@ -309,11 +464,19 @@ it, so older clients cannot reset it accidentally.
   capture and compile-error reporting;
 - every seed exercise's solution passes all cases and its starter fails at least
   one;
-- the documented example exercise is valid and solvable.
+- the documented example exercise is valid and solvable;
+- submission status mapping, record building, Challenge redaction and
+  best-effort metrics;
+- the TypeScript cognitive-complexity and estimated Big O fixtures;
+- the submission HTTP routes with mocked repositories and runner (list, detail,
+  clear and pagination bounds);
+- the line diff helper.
 
 `pnpm typecheck`, `pnpm build` and `pnpm seed` must pass. The manual flow must
 show a healthy `/api/health`, a seeded catalog, a successful run, a failing run,
-create/update/delete of a custom exercise, and a valid `/openapi/json`.
+a Submit that persists, history pagination/detail/diff/restore/clear, a
+custom-exercise cascade, create/update/delete of a custom exercise, and a valid
+`/openapi/json`.
 
 ## 10. Acceptance criteria
 
@@ -327,6 +490,17 @@ create/update/delete of a custom exercise, and a valid `/openapi/json`.
 - [ ] Adding an exercise with a passing starter or a failing solution is
       rejected.
 - [ ] A custom exercise can be created, updated and deleted; seed rows cannot.
+- [ ] Run never writes history; Submit stores failed and passing attempts.
+- [ ] History paginates newest first, opens a detail, diffs against an older
+      submission and restores code without creating a submission.
+- [ ] Clear history empties the list without changing the draft, solved state or
+      Challenge flag.
+- [ ] A failed Challenge submission in history exposes no test names,
+      expected/received values or value-mismatch messages.
+- [ ] Metrics show a cognitive score/level and estimated Big O, labelled as
+      estimated; measured duration is shown separately.
+- [ ] Deleting a custom exercise cascades its submissions; seed rows still return
+      `403`.
 - [ ] `/openapi` renders documentation and `/openapi/json` returns valid JSON.
 - [ ] `pnpm build && pnpm start` serves the SPA from the API with deep links.
 - [ ] No UI string bypasses the i18n catalog.

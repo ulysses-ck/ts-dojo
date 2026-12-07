@@ -20,7 +20,13 @@ editor, and run its tests on a self-hosted execution service.
   once; after that the database is authoritative.
 - **Validated ingestion**: an exercise is stored only after its reference
   solution passes every case and its starter fails at least one.
-- **Local progress**: drafts and solved flags live in `localStorage`.
+- **Submission history**: **Run tests** never saves; **Submit solution** stores
+  the code, per-case result, duration and metrics. Browse, diff, restore and
+  clear each exercise's history.
+- **Estimated metrics**: Sonar-like cognitive complexity plus a static Big O
+  estimate for TypeScript, clearly labelled as estimates.
+- **Local progress**: drafts, solved flags and the panel choice live in
+  `localStorage`; submissions live in PostgreSQL.
 - **OpenAPI docs**: the API publishes a live document at `/openapi`.
 - **Typed end to end**: shared contracts in `@ts-dojo/shared`, Drizzle-inferred
   table types, and Elysia request schemas that generate OpenAPI.
@@ -55,7 +61,8 @@ apps/
       db/             Drizzle schema, client, migrations, repository
       runner/         TypeScript transpile, Piston client, orchestration
       harness/        In-sandbox runtime (equality, throws, console capture)
-      services/       Ingestion validation
+      metrics/        Static cognitive-complexity and Big O providers
+      services/       Ingestion validation and submission records
     drizzle/          Generated SQL migrations
 packages/
   shared/             Types and the exercise parser shared by both apps
@@ -147,6 +154,26 @@ Piston provides isolation and resource limits; the harness provides the exercise
 runner. Neither is a security boundary for hostile code, which is why the stack
 is local-only.
 
+**Run tests** stops after step 6. **Submit solution** performs the same work and
+then persists an immutable submission through
+`POST /api/exercises/:id/submissions`, including failed attempts. Only Submit
+writes history.
+
+## Submission history and metrics
+
+History is server-side and immutable. Each Submit stores the submitted code,
+per-case results, status, measured duration, language and metrics; Run never
+writes. The workspace panel lists submissions newest first, 50 at a time, and
+lets you open a detail, diff it against an older submission, restore its code to
+the editor and clear the history. Clearing history does not touch the draft or
+solved state.
+
+Metrics are best effort and TypeScript-only for now. The provider reports a
+Sonar-like cognitive complexity and a static estimated Big O; the UI labels the
+Big O as **Estimated** and shows the measured duration separately. A language
+without a provider stores `metrics: null`. Failed Challenge submissions are
+redacted before storage, so history cannot reveal hidden tests.
+
 ## API
 
 | Method | Path | Purpose |
@@ -160,6 +187,10 @@ is local-only.
 | `PUT` | `/api/exercises/:id` | Re-validates and updates a custom exercise; an omitted `category` is preserved |
 | `DELETE` | `/api/exercises/:id` | Deletes a custom exercise; seed rows are protected |
 | `POST` | `/api/exercises/:id/run` | Runs a submission against the stored tests |
+| `POST` | `/api/exercises/:id/submissions` | Executes and stores an immutable submission |
+| `GET` | `/api/exercises/:id/submissions` | Submission history, newest first; `limit`/`offset` |
+| `DELETE` | `/api/exercises/:id/submissions` | Clears one exercise's history; idempotent |
+| `GET` | `/api/submissions/:id` | One submission with code, cases and metrics |
 
 Interactive documentation is at `/openapi`; the raw OpenAPI document is at
 `/openapi/json`.
@@ -193,7 +224,11 @@ The full format, test-case semantics and ingestion rules are in
 2. the in-sandbox harness (structural equality, `throws`, async cases, console
    capture, compile errors);
 3. every seed file and the documented example: the reference solution passes all
-   cases and the starter fails at least one.
+   cases and the starter fails at least one;
+4. submission status mapping, Challenge redaction, best-effort metrics and the
+   submission HTTP routes with mocked repositories and runner;
+5. the TypeScript cognitive-complexity and estimated Big O fixtures, plus the
+   line diff helper.
 
 The database and Piston integration are exercised by the manual flow above.
 
