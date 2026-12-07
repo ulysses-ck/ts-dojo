@@ -11,9 +11,11 @@ interface EditorToolbarProps {
   isRunning: boolean
   isSubmitting: boolean
   resultsOpen: boolean
+  historyOpen: boolean
   focusMode: boolean
   onToggleChallenge: () => void
   onToggleResults: () => void
+  onToggleHistory: () => void
   onToggleFocus: () => void
   onReset: () => void
   onSolution: () => void
@@ -29,9 +31,11 @@ export function EditorToolbar({
   isRunning,
   isSubmitting,
   resultsOpen,
+  historyOpen,
   focusMode,
   onToggleChallenge,
   onToggleResults,
+  onToggleHistory,
   onToggleFocus,
   onReset,
   onSolution,
@@ -58,6 +62,15 @@ export function EditorToolbar({
           title={resultsOpen ? t.results.hide : t.results.show}
         >
           {t.results.title}
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={onToggleHistory}
+          aria-pressed={historyOpen}
+          aria-label={historyOpen ? t.history.hide : t.history.show}
+          title={historyOpen ? t.history.hide : t.history.show}
+        >
+          {t.history.title}
         </Button>
         <Button
           variant="ghost"

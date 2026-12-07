@@ -97,6 +97,12 @@ export const en = {
     console: 'Console output',
     emptyConsole: 'No console output.',
   },
+  history: {
+    title: 'History',
+    show: 'Show history',
+    hide: 'Hide history',
+    empty: 'No submissions yet. Submit a solution to start your history.',
+  },
   importDialog: {
     title: 'Add an exercise',
     description:

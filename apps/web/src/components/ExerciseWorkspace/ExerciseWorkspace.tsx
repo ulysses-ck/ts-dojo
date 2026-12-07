@@ -3,7 +3,7 @@ import type { ExerciseDetail, ExerciseSummary } from '@ts-dojo/shared'
 import { useChallengeMode } from '../../hooks/use-challenge-mode'
 import { useDraft } from '../../hooks/use-draft'
 import { useExerciseRunner } from '../../hooks/use-exercise-runner'
-import { useResultsPanel } from '../../hooks/use-results-panel'
+import { useWorkspacePanel } from '../../hooks/use-workspace-panel'
 import { useSidebarCollapsed } from '../../hooks/use-sidebar-collapsed'
 import { useI18n } from '../../i18n'
 import { getProgress, useProgress } from '../../lib/progress'
@@ -25,7 +25,7 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
   const [code, setCode] = useState(() => getProgress()[exercise.id]?.code ?? exercise.starter)
   const [isStatementOpen, setIsStatementOpen] = useState(true)
   const [focusMode, setFocusMode] = useState(false)
-  const results = useResultsPanel()
+  const { panel, openResults, toggleResults, toggleHistory } = useWorkspacePanel()
   const { collapsed, toggle: toggleSidebar } = useSidebarCollapsed()
   const {
     flag: challengeFlag,
@@ -38,7 +38,7 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
       exercise,
       code,
       challengeActive,
-      onRunStart: results.open,
+      onRunStart: openResults,
     })
   const isSubmitting = mode === 'submit'
 
@@ -92,7 +92,7 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
           />
         )}
 
-        <div className={`${styles.grid}${!results.isOpen ? ` ${styles.noResults}` : ''}`}>
+        <div className={`${styles.grid}${panel === null ? ` ${styles.noResults}` : ''}`}>
           <section className={styles.editorPane}>
             <EditorToolbar
               isSolved={isSolved}
@@ -101,10 +101,12 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
               hasSolution={Boolean(exercise.solution)}
               isRunning={isRunning}
               isSubmitting={isSubmitting}
-              resultsOpen={results.isOpen}
+              resultsOpen={panel === 'results'}
+              historyOpen={panel === 'history'}
               focusMode={focusMode}
               onToggleChallenge={handleChallengeToggle}
-              onToggleResults={results.toggle}
+              onToggleResults={toggleResults}
+              onToggleHistory={toggleHistory}
               onToggleFocus={() => setFocusMode((value) => !value)}
               onReset={handleReset}
               onSolution={handleSolution}
@@ -127,13 +129,24 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
             />
           </section>
 
-          {results.isOpen && (
+          {panel === 'results' && (
             <ResultsPanel
               result={result}
               isRunning={isRunning}
               totalTests={exercise.testCount}
               challenge={challengeActive}
             />
+          )}
+
+          {panel === 'history' && (
+            <section className={styles.history} aria-label={t.history.title}>
+              <header className={styles.historyHeader}>
+                <h2 className={styles.historyTitle}>{t.history.title}</h2>
+              </header>
+              <div className={styles.historyBody}>
+                <p className={styles.historyEmpty}>{t.history.empty}</p>
+              </div>
+            </section>
           )}
         </div>
       </div>
