@@ -3,6 +3,7 @@ import type { ExerciseDetail, ExerciseSummary } from '@ts-dojo/shared'
 import { useChallengeMode } from '../../hooks/use-challenge-mode'
 import { useDraft } from '../../hooks/use-draft'
 import { useExerciseRunner } from '../../hooks/use-exercise-runner'
+import { useExerciseSubmissions } from '../../hooks/use-exercise-submissions'
 import { useWorkspacePanel } from '../../hooks/use-workspace-panel'
 import { useSidebarCollapsed } from '../../hooks/use-sidebar-collapsed'
 import { useI18n } from '../../i18n'
@@ -11,6 +12,7 @@ import { CodeEditor } from '../CodeEditor/CodeEditor'
 import { ExerciseSidebar } from '../ExerciseSidebar/ExerciseSidebar'
 import { ResultsPanel } from '../ResultsPanel/ResultsPanel'
 import { StatementPanel } from '../StatementPanel/StatementPanel'
+import { SubmissionHistory } from '../SubmissionHistory/SubmissionHistory'
 import { EditorToolbar } from './EditorToolbar'
 import styles from './ExerciseWorkspace.module.css'
 
@@ -26,6 +28,9 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
   const [isStatementOpen, setIsStatementOpen] = useState(true)
   const [focusMode, setFocusMode] = useState(false)
   const { panel, openResults, toggleResults, toggleHistory } = useWorkspacePanel()
+  const submissions = useExerciseSubmissions(exercise.id, {
+    enabled: panel === 'history',
+  })
   const { collapsed, toggle: toggleSidebar } = useSidebarCollapsed()
   const {
     flag: challengeFlag,
@@ -138,16 +143,7 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
             />
           )}
 
-          {panel === 'history' && (
-            <section className={styles.history} aria-label={t.history.title}>
-              <header className={styles.historyHeader}>
-                <h2 className={styles.historyTitle}>{t.history.title}</h2>
-              </header>
-              <div className={styles.historyBody}>
-                <p className={styles.historyEmpty}>{t.history.empty}</p>
-              </div>
-            </section>
-          )}
+          {panel === 'history' && <SubmissionHistory state={submissions} />}
         </div>
       </div>
     </div>
