@@ -14,6 +14,11 @@ import type {
   ExerciseCategory,
   ExerciseOrigin,
   Level,
+  PuzzleAction,
+  PuzzleOrigin,
+  PuzzleRules,
+  PuzzleSensor,
+  PuzzleWorld,
   RunResult,
   SubmissionMetrics,
   SubmissionStatus,
@@ -83,3 +88,33 @@ export const submissions = pgTable(
 
 export type SubmissionRow = typeof submissions.$inferSelect
 export type NewSubmissionRow = typeof submissions.$inferInsert
+
+/**
+ * Robot puzzles share the polymorphic submissions table with exercises
+ * (`target_kind = 'puzzle'`). The world and rules live as JSON, so the same
+ * engine consumes them without a relational mapping.
+ */
+export const puzzles = pgTable('puzzles', {
+  id: text('id').primaryKey(),
+  title: text('title').notNull(),
+  level: text('level').$type<Level>().notNull(),
+  language: text('language').notNull(),
+  tags: jsonb('tags').$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  summary: text('summary').notNull().default(''),
+  statement: text('statement').notNull(),
+  starter: text('starter').notNull(),
+  solution: text('solution').notNull(),
+  hints: jsonb('hints').$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  actions: jsonb('actions').$type<PuzzleAction[]>().notNull(),
+  sensors: jsonb('sensors').$type<PuzzleSensor[]>().notNull(),
+  stepLimit: integer('step_limit').notNull(),
+  rules: jsonb('rules').$type<PuzzleRules>().notNull().default(sql`'{}'::jsonb`),
+  world: jsonb('world').$type<PuzzleWorld>().notNull(),
+  sortOrder: integer('sort_order'),
+  origin: text('origin').$type<PuzzleOrigin>().notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+export type PuzzleRow = typeof puzzles.$inferSelect
+export type NewPuzzleRow = typeof puzzles.$inferInsert
