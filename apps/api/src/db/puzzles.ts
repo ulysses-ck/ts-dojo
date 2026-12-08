@@ -1,5 +1,6 @@
 import { and, asc, eq, sql } from 'drizzle-orm'
 import type {
+  Puzzle,
   PuzzleDetail,
   PuzzleOrigin,
   PuzzleRecord,
@@ -68,7 +69,7 @@ export async function getPuzzleDetail(id: string): Promise<PuzzleDetail | undefi
  * API are never overwritten by a re-run.
  */
 export async function insertSeedPuzzles(
-  seed: PuzzleRecord[],
+  seed: Puzzle[],
 ): Promise<{ inserted: number; skipped: number }> {
   if (seed.length === 0) return { inserted: 0, skipped: 0 }
 
