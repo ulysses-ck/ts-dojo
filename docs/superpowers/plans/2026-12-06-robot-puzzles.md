@@ -317,6 +317,11 @@ git commit -m "feat(shared): add puzzle contracts and parser"
 
 - [ ] **Step 1: Write the failing engine tests**
 
+The sandbox receives transpiled CommonJS, so the test file imports
+`transpileTypeScript` from `../runner/transpile` and its `compile(source)` helper
+wraps every `code:` value. This mirrors what `runPuzzle` and
+`buildPuzzleProgram` do; the engine itself keeps no runtime imports.
+
 Create `apps/api/src/puzzles/engine.test.ts` with a helper and these cases:
 
 ```ts
