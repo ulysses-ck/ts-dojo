@@ -12,6 +12,10 @@ const mocks = vi.hoisted(() => ({
   runPuzzle: vi.fn(),
   validatePuzzle: vi.fn(),
   readPuzzleGuide: vi.fn(),
+  createSubmission: vi.fn(),
+  listSubmissionSummaries: vi.fn(),
+  countSubmissions: vi.fn(),
+  deleteSubmissionsForTarget: vi.fn(),
 }))
 
 vi.mock('../db/puzzles', () => ({
@@ -21,6 +25,12 @@ vi.mock('../db/puzzles', () => ({
   createPuzzle: mocks.createPuzzle,
   updatePuzzle: mocks.updatePuzzle,
   deletePuzzle: mocks.deletePuzzle,
+}))
+vi.mock('../db/submissions', () => ({
+  createSubmission: mocks.createSubmission,
+  listSubmissionSummaries: mocks.listSubmissionSummaries,
+  countSubmissions: mocks.countSubmissions,
+  deleteSubmissionsForTarget: mocks.deleteSubmissionsForTarget,
 }))
 vi.mock('../puzzles/run-puzzle', () => ({ runPuzzle: mocks.runPuzzle }))
 vi.mock('../puzzles/validate-puzzle', () => ({ validatePuzzle: mocks.validatePuzzle }))
@@ -158,3 +168,110 @@ describe('POST /api/puzzles/:id/run', () => {
     expect(response.status).toBe(502)
   })
 })
+
+describe('puzzle submissions and CRUD', () => {
+  it('stores a puzzle submission with metrics null and challenge false', async () => {
+    const submission = {
+      id: 'sub-1',
+      targetKind: 'puzzle' as const,
+      targetId: 'demo',
+      language: 'typescript',
+      status: 'passed' as const,
+      kind: 'ok' as const,
+      durationMs: 5,
+      testCount: 2,
+      passedCount: 2,
+      challenge: false,
+      metrics: null,
+      createdAt: '2026-12-06T00:00:00.000Z',
+      code: 'export function main() {}',
+      cases: runResult.cases,
+    }
+    mocks.getPuzzleRecord.mockResolvedValue(record)
+    mocks.runPuzzle.mockResolvedValue(runResult)
+    mocks.createSubmission.mockResolvedValue(submission)
+
+    const response = await request('/api/puzzles/demo/submissions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ code: 'export function main() {}' }),
+    })
+
+    expect(response.status).toBe(201)
+    await expect(response.json()).resolves.toEqual({ submission, trace: runResult.trace })
+    expect(mocks.createSubmission).toHaveBeenCalledWith(
+      expect.objectContaining({
+        targetKind: 'puzzle',
+        targetId: 'demo',
+        metrics: null,
+        challenge: false,
+        testCount: 2,
+      }),
+    )
+  })
+
+  it('lists and clears puzzle history', async () => {
+    mocks.getPuzzleRecord.mockResolvedValue(record)
+    mocks.listSubmissionSummaries.mockResolvedValue([])
+    mocks.countSubmissions.mockResolvedValue(0)
+
+    const listed = await request('/api/puzzles/demo/submissions?limit=10&offset=0')
+    expect(listed.status).toBe(200)
+    await expect(listed.json()).resolves.toEqual({ items: [], total: 0, limit: 10, offset: 0 })
+
+    mocks.deleteSubmissionsForTarget.mockResolvedValue(0)
+    const cleared = await request('/api/puzzles/demo/submissions', { method: 'DELETE' })
+    expect(cleared.status).toBe(204)
+  })
+
+  it('creates, updates and deletes a custom puzzle', async () => {
+    mocks.validatePuzzle.mockResolvedValue(undefined)
+    mocks.getPuzzleRecord.mockResolvedValue({ ...record, origin: 'custom' })
+    mocks.createPuzzle.mockResolvedValue({ ...record, origin: 'custom' })
+    mocks.getPuzzleDetail.mockResolvedValue({ ...detail, origin: 'custom' })
+    mocks.updatePuzzle.mockResolvedValue({ ...record, origin: 'custom' })
+
+    const body = {
+      id: 'demo',
+      title: 'Demo',
+      statement: 'Reach the goal.',
+      starter: record.starter,
+      solution: record.solution,
+      actions: ['move'],
+      sensors: ['atGoal'],
+      stepLimit: 10,
+      world,
+    }
+
+    const created = await request('/api/puzzles', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    expect(created.status).toBe(201)
+
+    const updated = await request('/api/puzzles/demo', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...body, title: 'Demo 2' }),
+    })
+    expect(updated.status).toBe(200)
+
+    mocks.deletePuzzle.mockResolvedValue('custom')
+    const deleted = await request('/api/puzzles/demo', { method: 'DELETE' })
+    expect(deleted.status).toBe(204)
+  })
+
+  it('rejects seed update and delete with 403', async () => {
+    mocks.getPuzzleRecord.mockResolvedValue(record)
+    const update = await request('/api/puzzles/demo', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...record }),
+    })
+    expect(update.status).toBe(403)
+    const remove = await request('/api/puzzles/demo', { method: 'DELETE' })
+    expect(remove.status).toBe(403)
+  })
+})
+

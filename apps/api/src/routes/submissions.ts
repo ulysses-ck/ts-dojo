@@ -1,13 +1,7 @@
 import { Elysia } from 'elysia'
 import { getExerciseRecord } from '../db/exercises'
-import {
-  countSubmissions,
-  createSubmission,
-  deleteSubmissionsForTarget,
-  getSubmission,
-  listSubmissionSummaries,
-} from '../db/submissions'
-import { badRequest, notFound } from '../errors'
+import { createSubmission, getSubmission } from '../db/submissions'
+import { notFound } from '../errors'
 import { runExercise } from '../runner/run-exercise'
 import { idParamsSchema } from '../schemas/exercise'
 import {
@@ -19,9 +13,10 @@ import {
   analyzeSubmission,
   buildSubmissionRecord,
 } from '../services/submissions'
-
-const DEFAULT_LIMIT = 50
-const MAX_LIMIT = 200
+import {
+  clearSubmissionHistory,
+  readSubmissionPage,
+} from '../services/submissions-history'
 
 export const submissionRoutes = new Elysia({ prefix: '/api' })
   .post(
@@ -77,13 +72,7 @@ export const submissionRoutes = new Elysia({ prefix: '/api' })
       const exercise = await getExerciseRecord(params.id)
       if (!exercise) throw notFound(`The exercise "${params.id}" does not exist.`)
 
-      const { limit, offset } = parseListQuery(query)
-      const [items, total] = await Promise.all([
-        listSubmissionSummaries('exercise', params.id, { limit, offset }),
-        countSubmissions('exercise', params.id),
-      ])
-
-      return { items, total, limit, offset }
+      return readSubmissionPage('exercise', params.id, query)
     },
     {
       params: idParamsSchema,
@@ -102,7 +91,7 @@ export const submissionRoutes = new Elysia({ prefix: '/api' })
       const exercise = await getExerciseRecord(params.id)
       if (!exercise) throw notFound(`The exercise "${params.id}" does not exist.`)
 
-      await deleteSubmissionsForTarget('exercise', params.id)
+      await clearSubmissionHistory('exercise', params.id)
       set.status = 204
       return new Response(null, { status: 204 })
     },
@@ -135,22 +124,3 @@ export const submissionRoutes = new Elysia({ prefix: '/api' })
       },
     },
   )
-
-interface ListQuery {
-  limit?: string
-  offset?: string
-}
-
-function parseListQuery(query: ListQuery): { limit: number; offset: number } {
-  const limit = query.limit === undefined ? DEFAULT_LIMIT : Number(query.limit)
-  const offset = query.offset === undefined ? 0 : Number(query.offset)
-
-  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) {
-    throw badRequest(`The "limit" must be between 1 and ${MAX_LIMIT}.`)
-  }
-  if (!Number.isInteger(offset) || offset < 0) {
-    throw badRequest('The "offset" must be 0 or greater.')
-  }
-
-  return { limit, offset }
-}
