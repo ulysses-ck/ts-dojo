@@ -861,7 +861,7 @@ import { describe, expect, it } from 'vitest'
 import { parsePuzzle } from '@ts-dojo/shared'
 import { runPuzzleLocally } from './run-local'
 
-const DIRECTORY = fileURLToPath(new URL('../../../puzzles/', import.meta.url))
+const DIRECTORY = fileURLToPath(new URL('../../../../puzzles/', import.meta.url))
 
 async function loadPuzzles() {
   const files = (await readdir(DIRECTORY)).filter((file) => file.endsWith('.json')).sort()
