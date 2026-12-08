@@ -158,6 +158,22 @@ export const en = {
         'Replace the editor with this submission? Your current draft will be lost.',
     },
   },
+  puzzles: {
+    results: {
+      title: 'Checks',
+      idle: 'Run the program to see the checks.',
+      running: 'Running the program…',
+      passed: (passed: number, total: number) => `${passed} / ${total} checks passed`,
+      allPassed: 'Every check passed. The robot made it.',
+      someFailed: 'Some checks failed. Inspect the trace and try again.',
+    },
+    history: {
+      empty: 'No puzzle submissions yet. Submit a program to start your history.',
+      clearConfirm: 'Delete every submission for this puzzle? This cannot be undone.',
+      noMetrics: 'Metrics are not computed for puzzles.',
+      tracesNotStored: 'Older traces are not stored. Run the puzzle again to replay it.',
+    },
+  },
   importDialog: {
     title: 'Add an exercise',
     description:

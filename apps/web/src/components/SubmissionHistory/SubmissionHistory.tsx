@@ -38,10 +38,16 @@ const DIFF_CLASS = {
 interface SubmissionHistoryProps {
   state: ExerciseSubmissionsState
   onRestore: (code: string) => void
+  scope?: 'exercise' | 'puzzle'
 }
 
-export function SubmissionHistory({ state, onRestore }: SubmissionHistoryProps) {
+export function SubmissionHistory({
+  state,
+  onRestore,
+  scope = 'exercise',
+}: SubmissionHistoryProps) {
   const { t } = useI18n()
+  const historyCopy = scope === 'puzzle' ? t.puzzles.history : t.history
   const {
     items,
     total,
@@ -57,7 +63,7 @@ export function SubmissionHistory({ state, onRestore }: SubmissionHistoryProps) 
   } = state
 
   function handleClear() {
-    if (!window.confirm(t.history.clearConfirm)) return
+    if (!window.confirm(historyCopy.clearConfirm)) return
     void clear()
   }
 
@@ -92,7 +98,7 @@ export function SubmissionHistory({ state, onRestore }: SubmissionHistoryProps) 
               <Spinner /> {t.history.loading}
             </p>
           ) : items.length === 0 ? (
-            errorBox || <p className={styles.placeholder}>{t.history.empty}</p>
+            errorBox || <p className={styles.placeholder}>{historyCopy.empty}</p>
           ) : (
             <>
               {errorBox}
@@ -119,7 +125,11 @@ export function SubmissionHistory({ state, onRestore }: SubmissionHistoryProps) 
                         </span>
 
                         <span className={styles.meta}>
-                          <span>{t.results.passed(item.passedCount, item.testCount)}</span>
+                          <span>
+                            {scope === 'puzzle'
+                              ? t.puzzles.results.passed(item.passedCount, item.testCount)
+                              : t.results.passed(item.passedCount, item.testCount)}
+                          </span>
                           <span>{t.results.duration(item.durationMs)}</span>
                           {item.kind !== 'ok' && (
                             <span className={styles.kind}>
@@ -162,7 +172,7 @@ export function SubmissionHistory({ state, onRestore }: SubmissionHistoryProps) 
 
         {selectedId && (
           <div className={styles.detailPane}>
-            <SubmissionDetail state={state} onRestore={onRestore} />
+            <SubmissionDetail state={state} onRestore={onRestore} scope={scope} />
           </div>
         )}
       </div>
@@ -173,9 +183,11 @@ export function SubmissionHistory({ state, onRestore }: SubmissionHistoryProps) 
 function SubmissionDetail({
   state,
   onRestore,
+  scope,
 }: {
   state: ExerciseSubmissionsState
   onRestore: (code: string) => void
+  scope: 'exercise' | 'puzzle'
 }) {
   const { t } = useI18n()
   const { detail, isDetailLoading, detailError, detailNotFound, items, getDetail } = state
@@ -213,6 +225,7 @@ function SubmissionDetail({
       older={older}
       getDetail={getDetail}
       onRestore={onRestore}
+      scope={scope}
     />
   )
 }
@@ -222,11 +235,13 @@ function DetailBody({
   older,
   getDetail,
   onRestore,
+  scope,
 }: {
   detail: Submission
   older: ExerciseSubmissionsState['items']
   getDetail: ExerciseSubmissionsState['getDetail']
   onRestore: (code: string) => void
+  scope: 'exercise' | 'puzzle'
 }) {
   const { t } = useI18n()
   const [baselineId, setBaselineId] = useState<string | null>(older[0]?.id ?? null)
@@ -262,7 +277,8 @@ function DetailBody({
   } as const
 
   const diff = baseline ? diffLines(baseline.code, detail.code) : null
-  const challengeHidden = detail.challenge && detail.status !== 'passed'
+  const challengeHidden =
+    scope === 'exercise' && detail.challenge && detail.status !== 'passed'
 
   function handleRestore() {
     if (!window.confirm(t.history.detail.restoreConfirm)) return
@@ -293,7 +309,9 @@ function DetailBody({
 
       <section className={styles.section}>
         <h3 className={styles.sectionTitle}>{t.history.detail.metrics}</h3>
-        {detail.metrics ? (
+        {scope === 'puzzle' ? (
+          <p className={styles.note}>{t.puzzles.history.noMetrics}</p>
+        ) : detail.metrics ? (
           <>
             <span className={styles.estimateBadge}>{t.history.detail.estimated}</span>
             <dl className={styles.facts}>
@@ -335,6 +353,7 @@ function DetailBody({
                 key={`${index}-${test.name ?? 'hidden'}`}
                 test={test}
                 index={index}
+                showDuration={scope === 'exercise'}
               />
             ))}
           </ul>
@@ -344,6 +363,9 @@ function DetailBody({
       <section className={styles.section}>
         <h3 className={styles.sectionTitle}>{t.history.detail.code}</h3>
         <pre className={styles.code}>{detail.code}</pre>
+        {scope === 'puzzle' && (
+          <p className={styles.note}>{t.puzzles.history.tracesNotStored}</p>
+        )}
       </section>
 
       <section className={styles.section}>
@@ -403,14 +425,24 @@ function DetailBody({
   )
 }
 
-function DetailCase({ test, index }: { test: CaseResult; index: number }) {
+function DetailCase({
+  test,
+  index,
+  showDuration,
+}: {
+  test: CaseResult
+  index: number
+  showDuration: boolean
+}) {
   const { t } = useI18n()
 
   return (
     <li className={`${styles.case} ${CASE_STATUS_CLASS[test.status]}`}>
       <span className={styles.caseStatus}>{t.results[test.status]}</span>
       <span className={styles.caseName}>{test.name ?? t.results.testNumber(index + 1)}</span>
-      <span className={styles.caseTime}>{t.results.duration(test.durationMs)}</span>
+      {showDuration && (
+        <span className={styles.caseTime}>{t.results.duration(test.durationMs)}</span>
+      )}
 
       {test.message && <p className={styles.caseMessage}>{test.message}</p>}
 
