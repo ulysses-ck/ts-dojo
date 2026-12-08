@@ -159,6 +159,23 @@ export const en = {
     },
   },
   puzzles: {
+    board: {
+      title: 'Board',
+      play: 'Play',
+      pause: 'Pause',
+      restart: 'Restart',
+      skipToEnd: 'Skip to end',
+      speed: 'Replay speed',
+      step: (index: number, total: number) => `Step ${index} / ${total}`,
+      robot: 'Robot',
+      wall: 'Wall',
+      obstacle: 'Obstacle',
+      goal: 'Goal',
+      object: 'Object',
+      blocked: 'The robot bumped into a wall or obstacle.',
+      collected: (id: string) => `The robot collected ${id}.`,
+      empty: 'Run the program to draw a trace on the board.',
+    },
     results: {
       title: 'Checks',
       idle: 'Run the program to see the checks.',
