@@ -110,7 +110,7 @@ interface TestCase {
 
 ### 6.2 PostgreSQL
 
-Drizzle defines two tables, `exercises` and `submissions`.
+Drizzle defines three tables: `exercises`, `puzzles` and `submissions`.
 
 #### Exercises
 
@@ -138,8 +138,8 @@ Drizzle defines two tables, `exercises` and `submissions`.
 | Column | Type | Notes |
 | --- | --- | --- |
 | `id` | `uuid` | primary key |
-| `target_kind` | `text` | `exercise` now, `puzzle` later |
-| `target_id` | `text` | exercise id today |
+| `target_kind` | `text` | `exercise` or `puzzle` |
+| `target_id` | `text` | exercise id or puzzle id |
 | `language` | `text` | runtime id |
 | `code` | `text` | submitted source |
 | `status` | `text` | `passed`, `failed` or `error` |
@@ -153,13 +153,71 @@ Drizzle defines two tables, `exercises` and `submissions`.
 | `challenge` | `boolean` | default `false` |
 | `created_at` | `timestamptz` | |
 
-The target is polymorphic so the same table can serve robot puzzles later.
-There is no foreign key from `submissions` to `exercises`; the delete route
-removes a custom exercise's submissions in the same transaction. An index on
+The target is polymorphic so the same table serves exercises and robot puzzles.
+There is no foreign key from `submissions` to either content table; each delete
+route removes that target's submissions in the same transaction. An index on
 `(target_kind, target_id, created_at)` serves the history query.
 
 Schema changes are committed as generated SQL migrations in
 `apps/api/drizzle/` and applied on API startup.
+
+### 6.3 Puzzle
+
+```ts
+interface Puzzle {
+  id: string            // /^[a-z0-9][a-z0-9-]*$/, primary key and URL segment
+  title: string
+  level: 'beginner' | 'intermediate' | 'advanced'
+  language: string      // runtime id; defaults to "typescript"
+  tags: string[]
+  summary: string
+  statement: string     // Markdown
+  starter: string       // must fail at least one check
+  solution: string      // reference program that passes every check
+  hints: string[]
+  actions: PuzzleAction[]   // move, turnLeft, turnRight, collect, wait
+  sensors: PuzzleSensor[]   // wallAhead, objectHere, atGoal, position,
+                            // direction, stepsLeft
+  stepLimit: number     // 1–500; every action consumes one step
+  rules: { failOnCollision?: boolean }
+  world: PuzzleWorld    // width, height, start, goal?, walls, obstacles, objects
+  order?: number
+}
+```
+
+#### Puzzles
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `text` | primary key |
+| `title` | `text` | |
+| `level` | `text` | `Level` |
+| `language` | `text` | runtime id |
+| `tags` | `jsonb` | `string[]`, default `[]` |
+| `summary` | `text` | default `''` |
+| `statement` | `text` | Markdown |
+| `starter` | `text` | |
+| `solution` | `text` | reference program |
+| `hints` | `jsonb` | `string[]`, default `[]` |
+| `actions` | `jsonb` | `PuzzleAction[]` |
+| `sensors` | `jsonb` | `PuzzleSensor[]` |
+| `step_limit` | `integer` | |
+| `rules` | `jsonb` | `PuzzleRules`, default `{}` |
+| `world` | `jsonb` | `PuzzleWorld` |
+| `sort_order` | `integer` | nullable |
+| `origin` | `text` | `seed` or `custom` |
+| `created_at` / `updated_at` | `timestamptz` | |
+
+The catalog computes `checkCount` (goal, required objects, optional collision
+check and the step-limit check) and `objectCount` from `world` and `rules`; it
+never returns the world or the solution. Puzzle submissions are stored in
+`submissions` with `target_kind = 'puzzle'` and `target_id = puzzle.id`. The
+puzzle-specific history table does not exist.
+
+Seed puzzles are inserted once with `onConflictDoNothing`; the database is
+authoritative after seeding. Custom puzzles can be created, updated and deleted
+through the API. Deleting a custom puzzle removes its submissions in the same
+transaction; seed rows stay protected.
 
 ## 7. Functional requirements
 
@@ -313,6 +371,16 @@ it, so older clients cannot reset it accidentally.
 | `POST` | `/api/exercises/:id/submissions` | `Submission`, `201`; executes and stores |
 | `GET` | `/api/exercises/:id/submissions` | `SubmissionPage`; newest first |
 | `DELETE` | `/api/exercises/:id/submissions` | `204`; idempotent |
+| `GET` | `/api/puzzles` | `PuzzleSummary[]` |
+| `GET` | `/api/puzzle-guide` | Markdown authoring guide, `text/markdown` |
+| `GET` | `/api/puzzles/:id` | `PuzzleDetail`; 404 if missing |
+| `POST` | `/api/puzzles` | `PuzzleDetail`, `201`; validates by execution and stores `origin: "custom"` |
+| `PUT` | `/api/puzzles/:id` | `PuzzleDetail`; re-validates; seed `403` |
+| `DELETE` | `/api/puzzles/:id` | `204`; seed `403`; cascades submissions |
+| `POST` | `/api/puzzles/:id/run` | `PuzzleRunResult`; ephemeral |
+| `POST` | `/api/puzzles/:id/submissions` | `PuzzleSubmitResponse`, `201`; executes and stores |
+| `GET` | `/api/puzzles/:id/submissions` | `SubmissionPage`; newest first |
+| `DELETE` | `/api/puzzles/:id/submissions` | `204`; idempotent |
 | `GET` | `/api/submissions/:id` | `Submission` |
 | `GET` | `/openapi` | Scalar documentation UI |
 | `GET` | `/openapi/json` | OpenAPI 3.1 document |
@@ -338,6 +406,27 @@ it, so older clients cannot reset it accidentally.
   `{ items, total, limit, offset }`, ordered by `created_at` descending.
 - `DELETE /api/exercises/:id/submissions` deletes only that exercise's
   submissions and returns `204` even when the history is already empty.
+- `PuzzleSummary` contains catalog fields, `stepLimit`, `checkCount`,
+  `objectCount` and `origin`, but no world or solution. `PuzzleDetail` adds
+  `statement`, `starter`, optional `solution`, `hints`, `actions`, `sensors`,
+  `rules` and `world`.
+- `POST /api/puzzles` and `PUT /api/puzzles/:id` accept the puzzle JSON. The
+  shared parser normalizes it and the ingestion gate executes the reference
+  solution (must pass every check) and the starter (must fail at least one). A
+  failing gate returns `400` with details, a duplicate create returns `409`, and
+  a Piston failure returns `502` and stores nothing. Seed rows return `403` for
+  update and delete.
+- `POST /api/puzzles/:id/run` and `/submissions` accept `{ code }` with 1–100,000
+  characters and no `challenge` field. Run returns `PuzzleRunResult`
+  (`RunResult` plus `trace`) and writes nothing. Submit returns
+  `{ submission, trace }` with `201` and stores `target_kind = 'puzzle'`,
+  `metrics: null` and `challenge: false`. The `trace` is ephemeral in V1: it is
+  returned for the attempt just made and is never stored.
+- Puzzle history uses `SubmissionPage` and the same `limit`/`offset` bounds as
+  exercises. It returns `404` when the puzzle does not exist; delete is
+  idempotent for an empty history.
+- `GET /api/puzzle-guide` serves `docs/AGENT-PUZZLE-GUIDE.md` as Markdown and
+  returns `404` when the file is missing.
 - `SubmissionSummary` omits `code` and `cases`; `Submission` adds both plus the
   optional `error`.
 - Errors use `{ error: string, details?: string[] }` with appropriate status
@@ -447,6 +536,115 @@ provider stores `metrics: null`. Robot puzzles store `metrics: null` in V1.
 - Results use an `aria-live` region; status is conveyed by text, not only color.
 - Layout stacks cleanly below 980 px.
 
+### 7.10 Robot puzzles
+
+Puzzles are a separate section from exercises; the exercise catalog, workspace
+and history keep working unchanged. A puzzle is a deterministic, turn-based grid
+world. The learner writes a complete TypeScript program and the server returns
+an authoritative trace plus success checks.
+
+#### Catalog and workspace
+
+- `/puzzles` lists the catalog grouped by level (`beginner`, `intermediate`,
+  `advanced`) with total progress (`solved / total`), solved badges, step limit,
+  check count, object count, tags and a `Custom` marker. There is no category
+  filter and no import dialog in V1; the catalog links to the authoring guide.
+- Custom puzzles can be deleted after confirmation; seed puzzles cannot.
+  Deleting a custom puzzle clears its local draft and solved state.
+- `/puzzles/:puzzleId` loads statement, starter, hints, allowed commands, world
+  and reference solution. An unknown id renders the not-found page.
+- The workspace has a puzzle sidebar, a collapsible statement with a commands
+  reference, Monaco, an always-visible board and a Results/History panel. Focus
+  mode hides the sidebar and statement. Below 980 px the layout stacks
+  statement, board, editor, panel.
+- Monaco receives a generated `.d.ts` extra lib declaring only the puzzle's
+  allowed actions and sensors, so `move()`, `wallAhead()`, etc. type-check
+  without imports; the lib is disposed when the editor unmounts.
+- The toolbar offers Run, Submit, Reset, Solution (confirm; disabled when
+  absent), Focus, Results and History. Puzzles have no Challenge mode.
+  `Ctrl/Cmd + Enter` runs.
+
+#### Actions and sensors
+
+Every action consumes exactly one step; sensors are free and never appear in the
+trace.
+
+| Action | Semantics |
+| --- | --- |
+| `move(): boolean` | Moves one cell forward; a wall, obstacle or grid edge returns `false`, keeps the robot in place and records a blocked step. |
+| `turnLeft(): void` / `turnRight(): void` | Rotate 90° counter-clockwise / clockwise. |
+| `collect(): string \| null` | Collects the object on the current cell and returns its id, or `null`. |
+| `wait(): void` | Consumes a step without changing state. |
+
+| Sensor | Semantics |
+| --- | --- |
+| `wallAhead(): boolean` | The cell ahead is outside the grid, a wall or an obstacle. |
+| `objectHere(): string \| null` | Object id on the current cell, or `null`. |
+| `atGoal(): boolean` | The puzzle has a goal and the robot is on it. |
+| `position(): { x, y }` | Current position. |
+| `direction(): Direction` | Current direction. |
+| `stepsLeft(): number` | Remaining steps, never below 0. |
+
+A blocked move increments the collision count. When
+`rules.failOnCollision` is true, any collision fails the **Avoid obstacles**
+check; a blocked move never stops the program by itself. The outer boundary is
+not an implicit wall, but the robot can never leave the grid.
+
+#### Checks and step limit
+
+For a normal completion or a step-limit stop, the trace and checks are rebuilt
+in this order:
+
+1. **Reach the goal** — only when the world has a goal.
+2. **Collect `<label>`** — one per required object.
+3. **Avoid obstacles** — only when `failOnCollision` is true.
+4. **Finish within `<N>` steps** — always; fails only when the program tried to
+   act after the limit.
+
+A runtime error adds **Program completed** with status `error`; the success
+checks still describe the partial state. A compile error, timeout or worker
+error returns no checks and no trace. Check names are English result data; the
+surrounding UI copy goes through the typed catalog. Per-check `durationMs` is
+`0`; the UI shows the measured total duration separately.
+
+Exactly `stepLimit` applied actions and a normal return passes the step-limit
+check. An action attempted after the limit throws; the engine records the
+step-limit stop even if the learner catches the error, and the check fails. A
+loop that never calls an action times out.
+
+#### Execution, board and persistence
+
+- The API transpiles the learner's code and runs it only in Piston. The sandbox
+  returns an action log; the API validates it (known and allowed actions, within
+  the step limit) and replays it with the shared engine. The replay is
+  authoritative for the trace and checks; an invalid log returns a worker error
+  with no trace.
+- The trace is the state after each action. Frame 0 is the initial board and
+  frame `i` is `trace[i - 1]`; collected objects disappear at their collection
+  frame. The trace is ephemeral in V1: Run and Submit return it, but it is never
+  stored in `submissions`.
+- `PuzzleBoard` uses Canvas 2D only — no game engine, physics or new dependency.
+  Draw the grid, walls, obstacles, goal, uncollected objects, the robot and a
+  trail. The canvas is device-pixel-ratio aware and resizes with its container.
+- Replay controls are play/pause, restart, skip to end and `1x`/`2x`/`4x`, with a
+  `Step i / N` counter. A new trace auto-plays at `1x`. `prefers-reduced-motion:
+  reduce` jumps to the final frame.
+- The canvas has `role="img"`, a descriptive `aria-label` and a visually hidden
+  `aria-live="polite"` region; controls are native buttons. Shapes and labels
+  distinguish walls, obstacles, goals, objects and the robot, so color is never
+  the only signal.
+- Run never writes. Submit re-executes and stores failed and passing attempts
+  through the generic submission contract (`target_kind = 'puzzle'`,
+  `metrics: null`, `challenge: false`). History is newest first, paginated,
+  diffable and restorable through the same panel as exercises; old traces cannot
+  be replayed because they are not stored. Clear history leaves the draft and
+  solved state untouched.
+- Run and Submit mark a puzzle solved when the result is `ok` with at least one
+  case and every case passed. Progress lives in a separate
+  `ts-dojo:puzzle-progress:v1` store keyed by puzzle id (`{ code, solved,
+  updatedAt }`), read through `useSyncExternalStore`; it does not touch the
+  exercise progress store.
+
 ## 8. Operational constraints
 
 - The API binds to `HOST` (`127.0.0.1` by default). Docker publishes PostgreSQL
@@ -470,13 +668,27 @@ provider stores `metrics: null`. Robot puzzles store `metrics: null` in V1.
 - the TypeScript cognitive-complexity and estimated Big O fixtures;
 - the submission HTTP routes with mocked repositories and runner (list, detail,
   clear and pagination bounds);
-- the line diff helper.
+- the line diff helper;
+- the puzzle parser (defaults, world bounds, collisions and the success
+  condition);
+- the puzzle engine and replay (actions, sensors, step limit, collision rule,
+  trace frames and check order);
+- every seed puzzle's solution passes every check and its starter fails at least
+  one;
+- the puzzle HTTP routes with mocked repositories and runner (catalog, detail,
+  create/update/delete, run, submit and history);
+- the documentation test that keeps the puzzle API and authoring guide honest.
 
-`pnpm typecheck`, `pnpm build` and `pnpm seed` must pass. The manual flow must
-show a healthy `/api/health`, a seeded catalog, a successful run, a failing run,
-a Submit that persists, history pagination/detail/diff/restore/clear, a
-custom-exercise cascade, create/update/delete of a custom exercise, and a valid
-`/openapi/json`.
+`pnpm typecheck`, `pnpm build` and `pnpm seed` must pass. `pnpm seed` applies
+migrations and imports both exercises and puzzles, validating every puzzle
+reference and starter first. The manual flow must show a healthy `/api/health`, a
+seeded catalog, a successful run, a failing run, a Submit that persists, history
+pagination/detail/diff/restore/clear, a custom-exercise cascade,
+create/update/delete of a custom exercise, and a valid `/openapi/json`. It must
+also show the puzzle catalog grouped by level, a Canvas 2D replay for both a
+failing and a passing attempt, a Run that writes nothing, a Submit that stores
+`target_kind = 'puzzle'` with `metrics: null`, a custom-puzzle cascade, a seed
+`403`, and the compile-error and timeout result shapes.
 
 ## 10. Acceptance criteria
 
@@ -501,6 +713,23 @@ custom-exercise cascade, create/update/delete of a custom exercise, and a valid
       estimated; measured duration is shown separately.
 - [ ] Deleting a custom exercise cascades its submissions; seed rows still return
       `403`.
+- [ ] `/puzzles` lists four seed puzzles grouped by level with `0 of 4 solved`,
+      cards show step/check/object counts, and a custom puzzle can be deleted.
+- [ ] The puzzle workspace shows the statement, allowed commands and board; a
+      failing Run animates its trace and fails checks, and a passing Run passes
+      every check and marks the puzzle solved.
+- [ ] Puzzle Run never writes; Submit stores failed and passing attempts with
+      `target_kind = 'puzzle'`, `metrics: null` and `challenge: false`.
+- [ ] The server validates the sandbox action log and replays it before any trace
+      is returned; compile errors, timeouts and worker errors return no trace.
+- [ ] The puzzle trace is ephemeral: Run and Submit return it, and history detail
+      states that old traces are not stored.
+- [ ] The board uses Canvas 2D only, has a text alternative, real buttons, a
+      polite live region and reduced-motion behaviour.
+- [ ] Puzzle drafts and solved flags live in `ts-dojo:puzzle-progress:v1`, and
+      deleting a custom puzzle clears them.
+- [ ] The authoring guide is served at `GET /api/puzzle-guide` and the ingestion
+      gate rejects a failing solution or an already-passing starter.
 - [ ] `/openapi` renders documentation and `/openapi/json` returns valid JSON.
 - [ ] `pnpm build && pnpm start` serves the SPA from the API with deep links.
 - [ ] No UI string bypasses the i18n catalog.

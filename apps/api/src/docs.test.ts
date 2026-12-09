@@ -45,4 +45,26 @@ describe('repository documentation', () => {
 
     expect(guide).not.toContain('127.0.0.1:5000')
   })
+
+  it('documents robot puzzles and their API', async () => {
+    const [spec, readme, guide] = await Promise.all([
+      readFile(`${ROOT}docs/SPEC.md`, 'utf8'),
+      readFile(`${ROOT}README.md`, 'utf8'),
+      readFile(`${ROOT}docs/AGENT-PUZZLE-GUIDE.md`, 'utf8'),
+    ])
+
+    for (const doc of [spec, readme]) {
+      expect(doc).toContain('| `GET` | `/api/puzzles` |')
+      expect(doc).toContain('| `POST` | `/api/puzzles/:id/run` |')
+      expect(doc).toContain('| `POST` | `/api/puzzles/:id/submissions` |')
+      expect(doc).toContain('| `GET` | `/api/puzzle-guide` |')
+    }
+
+    expect(spec).toContain("target_kind = 'puzzle'")
+    expect(spec).toContain('Canvas 2D')
+    expect(readme).toContain('Robot puzzles')
+    expect(guide).toContain('# Robot puzzle authoring guide')
+    expect(guide).toContain('failOnCollision')
+    expect(guide).not.toContain('127.0.0.1:5000')
+  })
 })
