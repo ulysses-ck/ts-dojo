@@ -32,6 +32,11 @@ const categorySchema = t.Union([
   t.Literal('parsing'),
 ])
 
+const exerciseExampleSchema = t.Object({
+  input: t.String({ minLength: 1, description: 'Call or setup shown to the learner.' }),
+  output: t.String({ minLength: 1, description: 'Expected result for that input.' }),
+})
+
 export const exerciseBodySchema = t.Object({
   id: t.String({
     pattern: '^[a-z0-9][a-z0-9-]*$',
@@ -53,6 +58,11 @@ export const exerciseBodySchema = t.Object({
   starter: t.String({ minLength: 1 }),
   solution: t.Optional(t.String({ description: 'Reference solution used by the ingestion gate.' })),
   hints: t.Optional(t.Array(t.String())),
+  examples: t.Array(exerciseExampleSchema, {
+    minItems: 1,
+    maxItems: 10,
+    description: 'Worked input/output pairs rendered in the workspace.',
+  }),
   tests: t.Array(testCaseSchema, { minItems: 1, maxItems: 100 }),
   order: t.Optional(t.Number()),
 })

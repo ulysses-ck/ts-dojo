@@ -225,5 +225,6 @@ function summarize(record: ExerciseRecord) {
     starter: record.starter,
     ...(record.solution === undefined ? {} : { solution: record.solution }),
     hints: record.hints,
+    examples: record.examples,
   }
 }

@@ -119,6 +119,7 @@ export async function updateExercise(record: ExerciseRecord): Promise<ExerciseRe
       starter: record.starter,
       solution: record.solution ?? '',
       hints: record.hints,
+      examples: record.examples,
       tests: record.tests,
       sortOrder: record.order ?? null,
       updatedAt: new Date(),
@@ -164,6 +165,7 @@ function toInsert(record: ExerciseRecord): NewExerciseRow {
     starter: record.starter,
     solution: record.solution ?? '',
     hints: record.hints,
+    examples: record.examples,
     tests: record.tests,
     sortOrder: record.order ?? null,
     origin: record.origin,
@@ -184,6 +186,7 @@ function toRecord(row: ExerciseRow): ExerciseRecord {
     starter: row.starter,
     ...(row.solution ? { solution: row.solution } : {}),
     hints: row.hints,
+    examples: row.examples ?? [],
     tests: row.tests,
     ...(row.sortOrder === null ? {} : { order: row.sortOrder }),
     origin: row.origin,
@@ -207,5 +210,6 @@ function toDetail(record: ExerciseRecord): ExerciseDetail {
     starter: record.starter,
     ...(record.solution === undefined ? {} : { solution: record.solution }),
     hints: record.hints,
+    examples: record.examples,
   }
 }

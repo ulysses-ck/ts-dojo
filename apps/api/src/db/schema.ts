@@ -12,6 +12,7 @@ import {
 import type {
   CaseResult,
   ExerciseCategory,
+  ExerciseExample,
   ExerciseOrigin,
   Level,
   PuzzleAction,
@@ -43,6 +44,7 @@ export const exercises = pgTable('exercises', {
   starter: text('starter').notNull(),
   solution: text('solution').notNull().default(''),
   hints: jsonb('hints').$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  examples: jsonb('examples').$type<ExerciseExample[]>().notNull().default(sql`'[]'::jsonb`),
   tests: jsonb('tests').$type<TestCase[]>().notNull(),
   sortOrder: integer('sort_order'),
   origin: text('origin').$type<ExerciseOrigin>().notNull(),
