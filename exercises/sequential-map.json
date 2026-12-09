@@ -17,6 +17,9 @@
     "A for…of loop with await inside waits for each promise before moving on.",
     "Promise.all starts everything at once, so completion order stops matching the array."
   ],
+  "examples": [
+    { "input": "await mapSequential([1, 2, 3], async (n) => n * 2)", "output": "[2, 4, 6]" }
+  ],
   "tests": [
     {
       "name": "respects completion order",

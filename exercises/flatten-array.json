@@ -17,6 +17,11 @@
     "Each level you go down consumes one unit of depth.",
     "When depth reaches 0, push the sub-array as-is."
   ],
+  "examples": [
+    { "input": "flatten([1, [2, [3, [4]]]])", "output": "[1, 2, 3, 4]" },
+    { "input": "flatten([1, [2, [3]]], 1)", "output": "[1, 2, [3]]" },
+    { "input": "flatten([1, [2, [3, [4]]]], 2)", "output": "[1, 2, 3, [4]]" }
+  ],
   "tests": [
     {
       "name": "flattens every level by default",

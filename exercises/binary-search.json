@@ -13,6 +13,10 @@
     "Keep `low` and `high` inclusive and stop when `low > high`.",
     "Compare the middle value with the target to discard half of the range."
   ],
+  "examples": [
+    { "input": "binarySearch([1, 3, 5, 7, 9], 7)", "output": "3" },
+    { "input": "binarySearch([1, 3, 5, 7, 9], 4)", "output": "-1" }
+  ],
   "tests": [
     { "name": "empty array returns -1", "args": [[], 3], "expected": -1 },
     { "name": "finds the middle value", "args": [[1, 3, 5, 7, 9], 5], "expected": 2 },

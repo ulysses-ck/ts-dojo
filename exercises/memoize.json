@@ -17,6 +17,9 @@
     "The cache must live in the closure of the function you return.",
     "Use a single key for all arguments: JSON.stringify(args)."
   ],
+  "examples": [
+    { "input": "let calls = 0\nconst sum = memoize((a: number, b: number) => {\n  calls += 1\n  return a + b\n})\nsum(1, 2)\nsum(1, 2)", "output": "calls // 1" }
+  ],
   "tests": [
     {
       "name": "does not repeat calls with the same arguments",

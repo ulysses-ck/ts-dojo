@@ -8,6 +8,7 @@ function body(overrides: Record<string, unknown> = {}): Record<string, unknown> 
     statement: 'Do the thing.',
     entry: 'sample',
     starter: 'export function sample(): void {}',
+    examples: [{ input: 'sample()', output: 'undefined' }],
     tests: [{ name: 'runs', args: [], expected: undefined }],
     ...overrides,
   }

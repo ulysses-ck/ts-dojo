@@ -11,6 +11,7 @@ function validRaw(id = 'sample', overrides: Record<string, unknown> = {}): Recor
     statement: 'Do the thing.',
     entry: 'sample',
     starter: 'export function sample(): void {}',
+    examples: [{ input: 'sample()', output: 'undefined' }],
     tests: [{ name: 'runs', args: [], expected: undefined }],
     ...overrides,
   }

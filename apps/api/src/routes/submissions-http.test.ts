@@ -49,6 +49,7 @@ const exercise: ExerciseRecord = {
   entry: 'fizzbuzz',
   starter: 'starter',
   hints: [],
+  examples: [{ input: 'fizzbuzz(1)', output: '["1"]' }],
   tests: [{ name: 'one', args: [1], expected: '1' }],
   origin: 'seed',
 }

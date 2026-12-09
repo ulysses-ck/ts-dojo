@@ -1,5 +1,5 @@
 import { DEFAULT_CATEGORY, EXERCISE_CATEGORIES, type ExerciseCategory } from './categories'
-import type { Exercise, Level, TestCase } from './types'
+import type { Exercise, ExerciseExample, Level, TestCase } from './types'
 
 const LEVELS: readonly Level[] = ['beginner', 'intermediate', 'advanced']
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/
@@ -54,6 +54,15 @@ export function parseExercise(input: unknown, options: ParseExerciseOptions = {}
     throw new Error('The "entry" field must be a valid JavaScript identifier.')
   }
 
+  const examplesRaw = input.examples
+  if (!Array.isArray(examplesRaw) || examplesRaw.length === 0) {
+    throw new Error('The "examples" field must be an array with at least one example.')
+  }
+  if (examplesRaw.length > 10) {
+    throw new Error('The "examples" field accepts at most 10 examples.')
+  }
+  const examples = examplesRaw.map((example, index) => parseExample(example, index))
+
   const order = input.order
   if (order !== undefined && (typeof order !== 'number' || !Number.isFinite(order))) {
     throw new Error('The "order" field must be a number.')
@@ -72,6 +81,7 @@ export function parseExercise(input: unknown, options: ParseExerciseOptions = {}
     starter: readString(input, 'starter', { required: true }),
     solution: readString(input, 'solution', { fallback: '' }),
     hints,
+    examples,
     tests: testsRaw.map((test, index) => parseTestCase(test, index)),
     ...(order === undefined ? {} : { order }),
   }
@@ -87,6 +97,24 @@ function readCategory(
     throw new Error(`The "category" field must be one of: ${EXERCISE_CATEGORIES.join(', ')}.`)
   }
   return value as ExerciseCategory
+}
+
+function parseExample(input: unknown, index: number): ExerciseExample {
+  if (!isRecord(input)) {
+    throw new Error(`The "examples" field entry #${index + 1} must be an object.`)
+  }
+
+  const value = input.input
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new Error(`The "examples" field entry #${index + 1} needs a non-empty "input" string.`)
+  }
+
+  const output = input.output
+  if (typeof output !== 'string' || output.trim() === '') {
+    throw new Error(`The "examples" field entry #${index + 1} needs a non-empty "output" string.`)
+  }
+
+  return { input: value, output }
 }
 
 function parseTestCase(input: unknown, index: number): TestCase {

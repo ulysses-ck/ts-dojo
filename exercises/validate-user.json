@@ -17,6 +17,9 @@
     "Start with typeof data === \"object\" && data !== null to discard everything else.",
     "To read props from an unknown, cast to Record<string, unknown> after validating."
   ],
+  "examples": [
+    { "input": "validateUser({ name: '  Ana ', email: 'ANA@MAIL.COM', age: 30 })", "output": "{ name: 'Ana', email: 'ana@mail.com', age: 30 }" }
+  ],
   "tests": [
     {
       "name": "normalizes name and email",

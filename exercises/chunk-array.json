@@ -13,6 +13,9 @@
     "Walk the array in steps of `size`.",
     "`slice(start, end)` already handles the shorter final chunk."
   ],
+  "examples": [
+    { "input": "chunk([1, 2, 3, 4, 5], 2)", "output": "[[1, 2], [3, 4], [5]]" }
+  ],
   "tests": [
     { "name": "empty input returns []", "args": [[], 3], "expected": [] },
     {

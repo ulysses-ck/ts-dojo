@@ -13,6 +13,9 @@
     "Start `limit` workers that pull the next index from a shared counter.",
     "Write each result at its original index instead of pushing."
   ],
+  "examples": [
+    { "input": "await mapWithConcurrency([30, 10, 20], 2, async (ms) => {\n  await delay(ms)\n  return ms * 2\n})", "output": "[60, 20, 40]" }
+  ],
   "tests": [
     {
       "name": "preserves input order",

@@ -17,6 +17,9 @@
     "Check the multiple of 15 before the multiples of 3 and 5.",
     "Array.from({ length: n }, (_, i) => …) saves you from writing a for loop."
   ],
+  "examples": [
+    { "input": "fizzbuzz(5)", "output": "[\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\"]" }
+  ],
   "tests": [
     {
       "name": "n = 0 returns []",

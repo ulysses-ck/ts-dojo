@@ -11,6 +11,7 @@ function baseExercise(overrides: Record<string, unknown> = {}): Record<string, u
     entry: 'sample',
     starter: 'export function sample(): void {}',
     tests: [{ name: 'runs', args: [], expected: undefined }],
+    examples: [{ input: 'sample()', output: 'undefined' }],
     ...overrides,
   }
 }
@@ -67,6 +68,42 @@ describe('parseExercise', () => {
 
   it('exposes the eight categories', () => {
     expect(EXERCISE_CATEGORIES).toHaveLength(8)
+  })
+
+  it('requires at least one example', () => {
+    expect(() => parseExercise(baseExercise({ examples: [] }))).toThrow(/examples/)
+    expect(() => parseExercise(baseExercise({ examples: undefined }))).toThrow(/examples/)
+  })
+
+  it('rejects more than ten examples', () => {
+    const examples = Array.from({ length: 11 }, (_, index) => ({
+      input: `sample(${index})`,
+      output: `${index}`,
+    }))
+    expect(() => parseExercise(baseExercise({ examples }))).toThrow(/examples/)
+  })
+
+  it('requires input and output in every example', () => {
+    expect(() => parseExercise(baseExercise({ examples: [{ input: 'x()' }] }))).toThrow(/output/)
+    expect(() => parseExercise(baseExercise({ examples: [{ output: '1' }] }))).toThrow(/input/)
+    expect(() => parseExercise(baseExercise({ examples: [{ input: ' ', output: '1' }] }))).toThrow(
+      /input/,
+    )
+    expect(() => parseExercise(baseExercise({ examples: [{ input: 'x()', output: ' ' }] }))).toThrow(
+      /output/,
+    )
+  })
+
+  it('rejects an example that is not an object', () => {
+    expect(() => parseExercise(baseExercise({ examples: ['x()'] }))).toThrow(/examples/)
+  })
+
+  it('parses examples in order', () => {
+    const examples = [
+      { input: 'sample(1)', output: '2' },
+      { input: 'sample(2)', output: '4' },
+    ]
+    expect(parseExercise(baseExercise({ examples })).examples).toEqual(examples)
   })
 
   it('parses the documented example with its category', () => {

@@ -25,6 +25,14 @@ export interface TestCase {
   throws?: true | string
 }
 
+/** A worked example shown to the learner before they start coding. */
+export interface ExerciseExample {
+  /** Call or setup expression shown to the learner. */
+  input: string
+  /** Expected result for that input. */
+  output: string
+}
+
 /**
  * Full exercise, tests and reference solution included. This is the shape
  * stored in PostgreSQL and consumed by the runner; it is never sent to the
@@ -47,6 +55,8 @@ export interface Exercise {
   starter: string
   solution?: string
   hints: string[]
+  /** Worked input/output pairs rendered in the workspace. */
+  examples: ExerciseExample[]
   tests: TestCase[]
   /** Suggested position in the catalog. */
   order?: number
@@ -78,6 +88,8 @@ export interface ExerciseDetail extends ExerciseSummary {
   starter: string
   solution?: string
   hints: string[]
+  /** Worked input/output pairs rendered in the workspace. */
+  examples: ExerciseExample[]
 }
 
 export interface BulkExerciseSkip {

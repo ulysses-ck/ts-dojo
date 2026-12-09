@@ -13,6 +13,9 @@
     "Find the first `=` so values may contain `=`.",
     "Decode after splitting; encoded `&` or `=` should not split the pair."
   ],
+  "examples": [
+    { "input": "parseQuery('?a=1&a=2&q=hello+world')", "output": "{ a: ['1', '2'], q: 'hello world' }" }
+  ],
   "tests": [
     { "name": "empty query returns {}", "args": [""], "expected": {} },
     {

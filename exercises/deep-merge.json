@@ -13,6 +13,9 @@
     "Check whether both values are plain objects before recursing.",
     "A fresh `{ ...base }` is enough to avoid mutating the top level."
   ],
+  "examples": [
+    { "input": "deepMerge({ a: { b: 1, c: 2 } }, { a: { b: 3 } })", "output": "{ a: { b: 3, c: 2 } }" }
+  ],
   "tests": [
     {
       "name": "merges top-level keys",

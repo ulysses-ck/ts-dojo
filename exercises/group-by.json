@@ -17,6 +17,9 @@
     "Keys in the resulting object are always strings.",
     "A for…of loop or reduce both work; the important part is not mutating the input."
   ],
+  "examples": [
+    { "input": "groupBy([{ name: 'Ana', role: 'admin' }, { name: 'Beto', role: 'user' }, { name: 'Caro', role: 'admin' }], 'role')", "output": "{ admin: [{ name: 'Ana', role: 'admin' }, { name: 'Caro', role: 'admin' }], user: [{ name: 'Beto', role: 'user' }] }" }
+  ],
   "tests": [
     {
       "name": "groups by role",
