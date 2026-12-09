@@ -95,8 +95,14 @@ interface Exercise {
   starter: string       // TypeScript source
   solution?: string     // reference solution, required by the ingestion gate
   hints: string[]
+  examples: ExerciseExample[] // 1–10 worked pairs; rendered as Input/Output
   tests: TestCase[]     // 1–100
   order?: number
+}
+
+interface ExerciseExample {
+  input: string         // call or setup expression
+  output: string        // expected result as text
 }
 
 interface TestCase {
@@ -128,6 +134,7 @@ Drizzle defines three tables: `exercises`, `puzzles` and `submissions`.
 | `starter` | `text` | |
 | `solution` | `text` | default `''` |
 | `hints` | `jsonb` | `string[]` |
+| `examples` | `jsonb` | `ExerciseExample[]`, default `[]` |
 | `tests` | `jsonb` | `TestCase[]` |
 | `sort_order` | `integer` | nullable |
 | `origin` | `text` | `seed` or `custom` |
@@ -228,10 +235,15 @@ transaction; seed rows stay protected.
   `intermediate`, `advanced`), ordered by `sort_order`, then level, then title.
 - The catalog shows total progress (`solved / total`), solved badges, test counts,
   a category badge and a `Custom` marker for custom exercises.
+- Solved cards are visually quieter but remain clickable, so they can be
+  reviewed later.
 - Category chips filter the catalog; `All` restores the full list. Chips only
   appear for categories present in the catalog.
+- A status filter offers `All`, `Unsolved` and `Solved` with counts and composes
+  with the category filter.
 - Custom exercises can be deleted after confirmation; seed exercises cannot.
-- An empty catalog shows guidance to run `pnpm seed` or add an exercise.
+- An empty catalog shows guidance to run `pnpm seed` or add an exercise; an
+  empty filter intersection gets its own message.
 
 ### 7.2 Exercise workspace
 
@@ -239,6 +251,9 @@ transaction; seed rows stay protected.
   the not-found page.
 - Layout: exercise navigation, collapsible statement with hints, editor and
   results panel.
+- The statement panel renders the structured `examples` as an **Examples**
+  section of Input/Output cards after the Markdown statement and before hints.
+  The section is hidden when the stored exercise has no examples.
 - Actions: run tests, submit the solution, reset to starter (confirm), reveal
   reference solution (confirm, disabled when absent), toggle Challenge mode.
 - `Ctrl/Cmd + Enter` runs the tests. **Run tests** never persists anything;
@@ -390,9 +405,9 @@ it, so older clients cannot reset it accidentally.
 - `BulkExerciseResult` is `{ total, created, skipped, failed }`; `created` holds
   summaries, `skipped` holds `{ index, id, reason }` and `failed` holds
   `{ index, id?, error, details }`.
-- `ExerciseDetail` adds `statement`, `entry`, `starter`, optional `solution` and
-  `hints`. It never contains `tests`. `solution` is absent when the request uses
-  `challenge=true`.
+- `ExerciseDetail` adds `statement`, `entry`, `starter`, optional `solution`,
+  `hints` and `examples`. It never contains `tests`. `solution` is absent when
+  the request uses `challenge=true`.
 - `POST /api/exercises/:id/run` accepts `{ code, challenge? }`. A challenge run
   returns cases with only `status` and `durationMs` (plus the submitted code's
   own `message` for `error` cases). A run that passes every case is returned in

@@ -33,6 +33,7 @@ through the API.
 | `starter` | string | yes | TypeScript source loaded into the editor. Must fail at least one case. |
 | `solution` | string | yes | Reference solution used by the ingestion gate. Must pass every case. |
 | `hints` | string[] | no | Rendered inside a collapsible section. |
+| `examples` | ExerciseExample[] | yes | 1–10 `{ input, output }` pairs rendered as Input/Output cards. Do not repeat them in `statement`. |
 | `tests` | TestCase[] | yes | 1–100 cases. |
 | `order` | number | no | Sort hint; imports land after the seeds. |
 
@@ -62,7 +63,10 @@ Pick the primary learning objective. Use `tags` for secondary topics.
   to CommonJS; no imports are available.
 - Tests run on the server. `args` must be JSON-serializable; functions cannot
   cross the API boundary, so use `run` for callbacks and closures.
-- Keep the statement focused: signature, rules, and one worked example.
+- `examples` must contain 1–10 pairs with non-empty `input` and `output`. The
+  workspace renders them as Input/Output cards; keep them out of `statement`.
+- Keep the statement focused: signature and rules. Worked examples live in
+  `examples`.
 
 ## Test recipes
 
@@ -163,7 +167,9 @@ validated independently: valid items are created, duplicates are reported as
 - [ ] `starter` fails at least one case; `solution` passes every case.
 - [ ] Test names describe behavior, not implementation.
 - [ ] Cases cover boundary values (empty input, zero, negatives, duplicates).
-- [ ] `statement` explains the signature, the rules and one example.
+- [ ] `examples` has 1–10 pairs with non-empty `input` and `output`, and is not
+      duplicated inside `statement`.
+- [ ] `statement` explains the signature and the rules.
 - [ ] The payload was validated through the API, not by editing PostgreSQL.
 
 ## Complete example
@@ -176,11 +182,14 @@ validated independently: valid items are created, duplicates are reported as
   "category": "math",
   "tags": ["numbers"],
   "summary": "Return twice the input.",
-  "statement": "Implement `doubleNumber(value)`.\n\n```ts\nexport function doubleNumber(value: number): number\n```\n\nExample: `doubleNumber(4)` returns `8`.",
+  "statement": "Implement `doubleNumber(value)`.\n\n```ts\nexport function doubleNumber(value: number): number\n```",
   "entry": "doubleNumber",
   "starter": "export function doubleNumber(value: number): number {\n  throw new Error('Not implemented')\n}",
   "solution": "export function doubleNumber(value: number): number {\n  return value * 2\n}",
   "hints": ["Multiplication is all you need."],
+  "examples": [
+    { "input": "doubleNumber(4)", "output": "8" }
+  ],
   "tests": [
     { "name": "doubles a positive number", "args": [4], "expected": 8 },
     { "name": "doubles zero", "args": [0], "expected": 0 },
