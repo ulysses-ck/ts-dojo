@@ -4,7 +4,11 @@ import type {
   PuzzleRuntime,
 } from '@ts-dojo/shared'
 import { getLanguageRunner } from '../runner/languages'
-import { executeInPiston, type PistonExecution } from '../runner/piston'
+import {
+  EXECUTION_TIMEOUT_MESSAGE,
+  executeInPiston,
+  type PistonExecution,
+} from '../runner/piston'
 import { PUZZLE_RESULT_MARKER, replayPuzzle } from './engine'
 import { buildPuzzleProgram } from './program'
 
@@ -73,7 +77,7 @@ function parseExecution(
       durationMs,
       trace: [],
       error: timedOut
-        ? 'Execution exceeded the time limit. Is there an infinite loop?'
+        ? EXECUTION_TIMEOUT_MESSAGE
         : `Execution failed with signal ${execution.signal}.${execution.stderr ? `\n${execution.stderr}` : ''}`,
     }
   }

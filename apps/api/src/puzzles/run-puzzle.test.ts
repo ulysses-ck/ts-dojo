@@ -70,11 +70,19 @@ describe('runPuzzle', () => {
 
   it('maps a killed execution to timeout', async () => {
     mocks.executeInPiston.mockResolvedValue(
-      output(null, { stdout: '', signal: 'SIGKILL', wallTimeMs: 5000 }),
+      output(null, {
+        stdout: '',
+        signal: 'SIGKILL',
+        message: 'Time limit exceeded (wall clock)',
+        wallTimeMs: 5000,
+      }),
     )
     const result = await runPuzzle(runtime, `export function main() { move() }`)
     expect(result.kind).toBe('timeout')
     expect(result.trace).toEqual([])
+    expect(result.error).toBe(
+      'Your program ran for longer than the time limit, so it was stopped. This usually means a loop never ends — check that every loop can finish.',
+    )
   })
 
   it('returns a worker error for a missing marker or a forged action', async () => {
