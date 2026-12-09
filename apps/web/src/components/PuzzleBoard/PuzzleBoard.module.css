@@ -36,7 +36,7 @@
 .canvasWrap {
   position: relative;
   flex: 1;
-  min-height: 280px;
+  min-height: 170px;
   background: #0d1119;
 }
 

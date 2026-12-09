@@ -95,65 +95,69 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
         />
       )}
 
-      <div className={styles.main}>
+      <div className={`${styles.main}${panel === null ? ` ${styles.noResults}` : ''}`}>
         {!focusMode && (
-          <StatementPanel
-            exercise={exercise}
-            isOpen={isStatementOpen}
-            onToggle={() => setIsStatementOpen((open) => !open)}
-          />
+          <div className={styles.statementArea}>
+            <StatementPanel
+              exercise={exercise}
+              isOpen={isStatementOpen}
+              onToggle={() => setIsStatementOpen((open) => !open)}
+            />
+          </div>
         )}
 
-        <div className={`${styles.grid}${panel === null ? ` ${styles.noResults}` : ''}`}>
-          <section className={styles.editorPane}>
-            <EditorToolbar
-              isSolved={isSolved}
-              challengeFlag={challengeFlag}
-              challengeActive={challengeActive}
-              hasSolution={Boolean(exercise.solution)}
-              isRunning={isRunning}
-              isSubmitting={isSubmitting}
-              resultsOpen={panel === 'results'}
-              historyOpen={panel === 'history'}
-              focusMode={focusMode}
-              onToggleChallenge={handleChallengeToggle}
-              onToggleResults={toggleResults}
-              onToggleHistory={toggleHistory}
-              onToggleFocus={() => setFocusMode((value) => !value)}
-              onReset={handleReset}
-              onSolution={handleSolution}
-              onRun={() => void runTests()}
-              onSubmit={() => void submitSolution()}
-            />
+        <section className={styles.editorPane}>
+          <EditorToolbar
+            isSolved={isSolved}
+            challengeFlag={challengeFlag}
+            challengeActive={challengeActive}
+            hasSolution={Boolean(exercise.solution)}
+            isRunning={isRunning}
+            isSubmitting={isSubmitting}
+            resultsOpen={panel === 'results'}
+            historyOpen={panel === 'history'}
+            focusMode={focusMode}
+            onToggleChallenge={handleChallengeToggle}
+            onToggleResults={toggleResults}
+            onToggleHistory={toggleHistory}
+            onToggleFocus={() => setFocusMode((value) => !value)}
+            onReset={handleReset}
+            onSolution={handleSolution}
+            onRun={() => void runTests()}
+            onSubmit={() => void submitSolution()}
+          />
 
-            {error && (
-              <p className={styles.runError} role="alert">
-                <span className={styles.runErrorLabel}>{t.exercise.submitError}</span>
-                {error}
-              </p>
+          {error && (
+            <p className={styles.runError} role="alert">
+              <span className={styles.runErrorLabel}>{t.exercise.submitError}</span>
+              {error}
+            </p>
+          )}
+
+          <CodeEditor
+            value={code}
+            path={`${exercise.id}.ts`}
+            onChange={setCode}
+            onRun={() => void runTests()}
+          />
+        </section>
+
+        {panel !== null && (
+          <div className={styles.rail}>
+            {panel === 'results' && (
+              <ResultsPanel
+                result={result}
+                isRunning={isRunning}
+                totalTests={exercise.testCount}
+                challenge={challengeActive}
+              />
             )}
 
-            <CodeEditor
-              value={code}
-              path={`${exercise.id}.ts`}
-              onChange={setCode}
-              onRun={() => void runTests()}
-            />
-          </section>
-
-          {panel === 'results' && (
-            <ResultsPanel
-              result={result}
-              isRunning={isRunning}
-              totalTests={exercise.testCount}
-              challenge={challengeActive}
-            />
-          )}
-
-          {panel === 'history' && (
-            <SubmissionHistory state={submissions} onRestore={handleRestore} />
-          )}
-        </div>
+            {panel === 'history' && (
+              <SubmissionHistory state={submissions} onRestore={handleRestore} />
+            )}
+          </div>
+        )}
       </div>
     </div>
   )

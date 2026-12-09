@@ -85,50 +85,52 @@ export function PuzzleWorkspace({ puzzle, all }: PuzzleWorkspaceProps) {
 
       <div className={styles.main}>
         {!focusMode && (
-          <PuzzleStatementPanel
-            puzzle={puzzle}
-            isOpen={isStatementOpen}
-            onToggle={() => setIsStatementOpen((open) => !open)}
-          />
+          <div className={styles.statementArea}>
+            <PuzzleStatementPanel
+              puzzle={puzzle}
+              isOpen={isStatementOpen}
+              onToggle={() => setIsStatementOpen((open) => !open)}
+            />
+          </div>
         )}
 
-        <div className={`${styles.content}${panel === null ? ` ${styles.noPanel}` : ''}`}>
-          <section className={styles.editorPane}>
-            <PuzzleToolbar
-              isSolved={isSolved}
-              hasSolution={Boolean(puzzle.solution)}
-              isRunning={isRunning}
-              isSubmitting={isSubmitting}
-              resultsOpen={panel === 'results'}
-              historyOpen={panel === 'history'}
-              focusMode={focusMode}
-              onToggleResults={toggleResults}
-              onToggleHistory={toggleHistory}
-              onToggleFocus={() => setFocusMode((value) => !value)}
-              onReset={handleReset}
-              onSolution={handleSolution}
-              onRun={() => void runProgram()}
-              onSubmit={() => void submitSolution()}
-            />
+        <section className={styles.editorPane}>
+          <PuzzleToolbar
+            isSolved={isSolved}
+            hasSolution={Boolean(puzzle.solution)}
+            isRunning={isRunning}
+            isSubmitting={isSubmitting}
+            resultsOpen={panel === 'results'}
+            historyOpen={panel === 'history'}
+            focusMode={focusMode}
+            onToggleResults={toggleResults}
+            onToggleHistory={toggleHistory}
+            onToggleFocus={() => setFocusMode((value) => !value)}
+            onReset={handleReset}
+            onSolution={handleSolution}
+            onRun={() => void runProgram()}
+            onSubmit={() => void submitSolution()}
+          />
 
-            {error && (
-              <p className={styles.runError} role="alert">
-                <span className={styles.runErrorLabel}>{t.puzzles.submitError}</span>
-                {error}
-              </p>
-            )}
+          {error && (
+            <p className={styles.runError} role="alert">
+              <span className={styles.runErrorLabel}>{t.puzzles.submitError}</span>
+              {error}
+            </p>
+          )}
 
-            <CodeEditor
-              value={code}
-              path={`${puzzle.id}.ts`}
-              onChange={setCode}
-              onRun={() => void runProgram()}
-              extraLib={puzzleDeclarations(puzzle)}
-              ariaLabel={t.puzzles.editorAria}
-              loadingLabel={t.puzzles.editorLoading}
-            />
-          </section>
+          <CodeEditor
+            value={code}
+            path={`${puzzle.id}.ts`}
+            onChange={setCode}
+            onRun={() => void runProgram()}
+            extraLib={puzzleDeclarations(puzzle)}
+            ariaLabel={t.puzzles.editorAria}
+            loadingLabel={t.puzzles.editorLoading}
+          />
+        </section>
 
+        <div className={`${styles.rail}${panel !== null ? ` ${styles.hasPanel}` : ''}`}>
           <div className={styles.boardArea}>
             <PuzzleBoard
               runtime={puzzle}
@@ -137,25 +139,27 @@ export function PuzzleWorkspace({ puzzle, all }: PuzzleWorkspaceProps) {
             />
           </div>
 
-          <div className={styles.panelArea}>
-            {panel === 'results' && (
-              <ResultsPanel
-                result={result}
-                isRunning={isRunning}
-                totalTests={puzzle.checkCount}
-                challenge={false}
-                scope="puzzle"
-              />
-            )}
+          {panel !== null && (
+            <div className={styles.panelArea}>
+              {panel === 'results' && (
+                <ResultsPanel
+                  result={result}
+                  isRunning={isRunning}
+                  totalTests={puzzle.checkCount}
+                  challenge={false}
+                  scope="puzzle"
+                />
+              )}
 
-            {panel === 'history' && (
-              <SubmissionHistory
-                state={submissions}
-                onRestore={handleRestore}
-                scope="puzzle"
-              />
-            )}
-          </div>
+              {panel === 'history' && (
+                <SubmissionHistory
+                  state={submissions}
+                  onRestore={handleRestore}
+                  scope="puzzle"
+                />
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
