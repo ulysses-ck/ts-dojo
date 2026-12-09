@@ -18,6 +18,9 @@ export function AppHeader() {
         <Link to="/exercises" className={styles.navLink}>
           {t.nav.exercises}
         </Link>
+        <Link to="/puzzles" className={styles.navLink}>
+          {t.nav.puzzles}
+        </Link>
         <a
           className={`${styles.navLink} ${styles.navLinkMuted}`}
           href="https://github.com/ulysses-ck/ts-dojo"

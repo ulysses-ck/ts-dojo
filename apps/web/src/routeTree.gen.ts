@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ExercisesIndexRouteImport } from './routes/exercises/index'
 import { Route as ExercisesExerciseIdRouteImport } from './routes/exercises/$exerciseId'
+import { Route as PuzzlesIndexRouteImport } from './routes/puzzles/index'
+import { Route as PuzzlesPuzzleIdRouteImport } from './routes/puzzles/$puzzleId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +30,69 @@ const ExercisesExerciseIdRoute = ExercisesExerciseIdRouteImport.update({
   path: '/exercises/$exerciseId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PuzzlesIndexRoute = PuzzlesIndexRouteImport.update({
+  id: '/puzzles/',
+  path: '/puzzles/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PuzzlesPuzzleIdRoute = PuzzlesPuzzleIdRouteImport.update({
+  id: '/puzzles/$puzzleId',
+  path: '/puzzles/$puzzleId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/exercises/$exerciseId': typeof ExercisesExerciseIdRoute
+  '/puzzles/$puzzleId': typeof PuzzlesPuzzleIdRoute
   '/exercises/': typeof ExercisesIndexRoute
+  '/puzzles/': typeof PuzzlesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/exercises/$exerciseId': typeof ExercisesExerciseIdRoute
+  '/puzzles/$puzzleId': typeof PuzzlesPuzzleIdRoute
   '/exercises': typeof ExercisesIndexRoute
+  '/puzzles': typeof PuzzlesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/exercises/$exerciseId': typeof ExercisesExerciseIdRoute
+  '/puzzles/$puzzleId': typeof PuzzlesPuzzleIdRoute
   '/exercises/': typeof ExercisesIndexRoute
+  '/puzzles/': typeof PuzzlesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/exercises/$exerciseId' | '/exercises/'
+  fullPaths:
+    | '/'
+    | '/exercises/$exerciseId'
+    | '/puzzles/$puzzleId'
+    | '/exercises/'
+    | '/puzzles/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/exercises/$exerciseId' | '/exercises'
-  id: '__root__' | '/' | '/exercises/$exerciseId' | '/exercises/'
+  to:
+    | '/'
+    | '/exercises/$exerciseId'
+    | '/puzzles/$puzzleId'
+    | '/exercises'
+    | '/puzzles'
+  id:
+    | '__root__'
+    | '/'
+    | '/exercises/$exerciseId'
+    | '/puzzles/$puzzleId'
+    | '/exercises/'
+    | '/puzzles/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ExercisesExerciseIdRoute: typeof ExercisesExerciseIdRoute
+  PuzzlesPuzzleIdRoute: typeof PuzzlesPuzzleIdRoute
   ExercisesIndexRoute: typeof ExercisesIndexRoute
+  PuzzlesIndexRoute: typeof PuzzlesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,13 +118,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExercisesExerciseIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/puzzles/': {
+      id: '/puzzles/'
+      path: '/puzzles'
+      fullPath: '/puzzles/'
+      preLoaderRoute: typeof PuzzlesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/puzzles/$puzzleId': {
+      id: '/puzzles/$puzzleId'
+      path: '/puzzles/$puzzleId'
+      fullPath: '/puzzles/$puzzleId'
+      preLoaderRoute: typeof PuzzlesPuzzleIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ExercisesExerciseIdRoute: ExercisesExerciseIdRoute,
+  PuzzlesPuzzleIdRoute: PuzzlesPuzzleIdRoute,
   ExercisesIndexRoute: ExercisesIndexRoute,
+  PuzzlesIndexRoute: PuzzlesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
