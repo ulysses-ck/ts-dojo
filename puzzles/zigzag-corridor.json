@@ -1,0 +1,96 @@
+{
+  "id": "zigzag-corridor",
+  "title": "Zigzag corridor",
+  "level": "intermediate",
+  "language": "typescript",
+  "tags": [
+    "walls",
+    "maze",
+    "collisions"
+  ],
+  "summary": "Follow the gaps in two walls without bumping into anything.",
+  "statement": "Two walls split the grid into a zigzag corridor. The first wall has a gap in column 3; the second has a gap in column 6. Reach the exit without a single blocked move.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  for (let step = 0; step < 3; step += 1) move()\n  turnRight()\n  for (let step = 0; step < 2; step += 1) move()\n  turnLeft()\n  for (let step = 0; step < 3; step += 1) move()\n  turnRight()\n  for (let step = 0; step < 2; step += 1) move()\n}\n",
+  "hints": [
+    "A blocked move fails the run because `failOnCollision` is on."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight"
+  ],
+  "sensors": [
+    "wallAhead",
+    "atGoal"
+  ],
+  "stepLimit": 25,
+  "rules": {
+    "failOnCollision": true
+  },
+  "world": {
+    "width": 7,
+    "height": 5,
+    "start": {
+      "x": 0,
+      "y": 0,
+      "direction": "east"
+    },
+    "goal": {
+      "x": 6,
+      "y": 4
+    },
+    "walls": [
+      {
+        "x": 0,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 1
+      },
+      {
+        "x": 2,
+        "y": 1
+      },
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 5,
+        "y": 1
+      },
+      {
+        "x": 6,
+        "y": 1
+      },
+      {
+        "x": 0,
+        "y": 3
+      },
+      {
+        "x": 1,
+        "y": 3
+      },
+      {
+        "x": 2,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 4,
+        "y": 3
+      },
+      {
+        "x": 5,
+        "y": 3
+      }
+    ],
+    "obstacles": [],
+    "objects": []
+  }
+}

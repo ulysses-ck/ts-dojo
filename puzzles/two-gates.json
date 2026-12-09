@@ -1,0 +1,80 @@
+{
+  "id": "two-gates",
+  "title": "Two gates",
+  "level": "intermediate",
+  "language": "typescript",
+  "tags": [
+    "walls",
+    "maze",
+    "sensors"
+  ],
+  "summary": "Pass through two offset gates without touching a wall.",
+  "statement": "Two walls each have one gate. Cross the first wall through the top gate, travel south along the middle corridor, and cross the second wall through the bottom gate. Every blocked move fails the run.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  turnLeft()\n  for (let step = 0; step < 2; step += 1) move()\n  turnRight()\n  while (!wallAhead()) move()\n  turnRight()\n  for (let step = 0; step < 4; step += 1) move()\n  turnLeft()\n  move()\n  while (!wallAhead()) move()\n  turnLeft()\n  for (let step = 0; step < 2; step += 1) move()\n}\n",
+  "hints": [
+    "`wallAhead()` saves you from counting the corridor length."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight"
+  ],
+  "sensors": [
+    "wallAhead",
+    "atGoal"
+  ],
+  "stepLimit": 40,
+  "rules": {
+    "failOnCollision": true
+  },
+  "world": {
+    "width": 7,
+    "height": 5,
+    "start": {
+      "x": 0,
+      "y": 2,
+      "direction": "east"
+    },
+    "goal": {
+      "x": 6,
+      "y": 2
+    },
+    "walls": [
+      {
+        "x": 2,
+        "y": 1
+      },
+      {
+        "x": 2,
+        "y": 2
+      },
+      {
+        "x": 2,
+        "y": 3
+      },
+      {
+        "x": 2,
+        "y": 4
+      },
+      {
+        "x": 4,
+        "y": 0
+      },
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 4,
+        "y": 2
+      },
+      {
+        "x": 4,
+        "y": 3
+      }
+    ],
+    "obstacles": [],
+    "objects": []
+  }
+}

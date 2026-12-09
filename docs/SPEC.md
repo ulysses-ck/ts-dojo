@@ -713,8 +713,9 @@ failing and a passing attempt, a Run that writes nothing, a Submit that stores
       estimated; measured duration is shown separately.
 - [ ] Deleting a custom exercise cascades its submissions; seed rows still return
       `403`.
-- [ ] `/puzzles` lists four seed puzzles grouped by level with `0 of 4 solved`,
-      cards show step/check/object counts, and a custom puzzle can be deleted.
+- [ ] `/puzzles` lists nineteen seed puzzles grouped by level with
+      `0 of 19 solved`, cards show step/check/object counts, and a custom
+      puzzle can be deleted.
 - [ ] The puzzle workspace shows the statement, allowed commands and board; a
       failing Run animates its trace and fails checks, and a passing Run passes
       every check and marks the puzzle solved.

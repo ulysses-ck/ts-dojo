@@ -1,0 +1,44 @@
+{
+  "id": "read-the-position",
+  "title": "Read the position",
+  "level": "beginner",
+  "language": "typescript",
+  "tags": [
+    "sensors",
+    "loops"
+  ],
+  "summary": "Use the robot position sensor to stop at the exit column.",
+  "statement": "The exit is four cells east of the robot. Instead of counting moves, read `position().x` and keep moving while the column is less than 4.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  while (position().x < 4) move()\n}\n",
+  "hints": [
+    "`position()` returns a fresh `{ x, y }` object."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight"
+  ],
+  "sensors": [
+    "position",
+    "atGoal"
+  ],
+  "stepLimit": 10,
+  "rules": {},
+  "world": {
+    "width": 5,
+    "height": 3,
+    "start": {
+      "x": 0,
+      "y": 0,
+      "direction": "east"
+    },
+    "goal": {
+      "x": 4,
+      "y": 0
+    },
+    "walls": [],
+    "obstacles": [],
+    "objects": []
+  }
+}

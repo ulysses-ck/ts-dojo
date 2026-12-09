@@ -1,0 +1,53 @@
+{
+  "id": "collect-the-parcel",
+  "title": "Collect the parcel",
+  "level": "beginner",
+  "language": "typescript",
+  "tags": [
+    "objects",
+    "conditions"
+  ],
+  "summary": "Pick up the parcel on the way to the exit.",
+  "statement": "A parcel waits on the path to the exit. Move forward and call `collect()` whenever `objectHere()` reports something under the robot.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  while (!atGoal()) {\n    move()\n    if (objectHere()) collect()\n  }\n}\n",
+  "hints": [
+    "`objectHere()` returns the object id, or `null` when the cell is empty."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight",
+    "collect"
+  ],
+  "sensors": [
+    "objectHere",
+    "atGoal"
+  ],
+  "stepLimit": 15,
+  "rules": {},
+  "world": {
+    "width": 6,
+    "height": 3,
+    "start": {
+      "x": 0,
+      "y": 1,
+      "direction": "east"
+    },
+    "goal": {
+      "x": 5,
+      "y": 1
+    },
+    "walls": [],
+    "obstacles": [],
+    "objects": [
+      {
+        "id": "parcel",
+        "label": "parcel",
+        "x": 2,
+        "y": 1,
+        "required": true
+      }
+    ]
+  }
+}

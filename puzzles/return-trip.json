@@ -1,0 +1,53 @@
+{
+  "id": "return-trip",
+  "title": "Return trip",
+  "level": "intermediate",
+  "language": "typescript",
+  "tags": [
+    "objects",
+    "turning"
+  ],
+  "summary": "Collect the key, turn around and head back to the exit.",
+  "statement": "The key lies east of the robot, but the exit is north-west of the start. Collect the key, turn around, walk back, then turn north to reach the exit.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  for (let step = 0; step < 3; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnLeft()\n  turnLeft()\n  for (let step = 0; step < 3; step += 1) move()\n  turnRight()\n  for (let step = 0; step < 2; step += 1) move()\n}\n",
+  "hints": [
+    "Two left turns reverse the robot without moving it."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight",
+    "collect"
+  ],
+  "sensors": [
+    "objectHere",
+    "atGoal"
+  ],
+  "stepLimit": 20,
+  "rules": {},
+  "world": {
+    "width": 6,
+    "height": 3,
+    "start": {
+      "x": 0,
+      "y": 2,
+      "direction": "east"
+    },
+    "goal": {
+      "x": 0,
+      "y": 0
+    },
+    "walls": [],
+    "obstacles": [],
+    "objects": [
+      {
+        "id": "key",
+        "label": "key",
+        "x": 3,
+        "y": 2,
+        "required": true
+      }
+    ]
+  }
+}
