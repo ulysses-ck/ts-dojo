@@ -19,10 +19,21 @@
   border-color: rgba(126, 231, 135, 0.28);
 }
 
+.isSolved .title {
+  opacity: 0.72;
+}
+
+.isSolved .summary {
+  opacity: 0.85;
+}
+
+.isSolved .tests {
+  color: var(--muted);
+}
+
 .isSolved .title,
 .isSolved .summary,
 .isSolved .footer {
-  opacity: 0.58;
   filter: saturate(0.55);
   transition:
     opacity 140ms ease,
