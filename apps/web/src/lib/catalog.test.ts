@@ -30,4 +30,34 @@ describe('filterExercises', () => {
   it('returns an empty list when nothing matches', () => {
     expect(filterExercises(exercises, 'async')).toEqual([])
   })
+
+  it('returns everything for the all status', () => {
+    const solvedIds = new Set(['a', 'c'])
+    expect(filterExercises(exercises, 'all', 'all', solvedIds)).toHaveLength(3)
+  })
+
+  it('excludes solved exercises for unsolved', () => {
+    const solvedIds = new Set(['a', 'c'])
+    expect(filterExercises(exercises, 'all', 'unsolved', solvedIds).map((item) => item.id)).toEqual([
+      'b',
+    ])
+  })
+
+  it('keeps only solved exercises for solved', () => {
+    const solvedIds = new Set(['a', 'c'])
+    expect(filterExercises(exercises, 'all', 'solved', solvedIds).map((item) => item.id)).toEqual([
+      'a',
+      'c',
+    ])
+  })
+
+  it('composes category and status filters', () => {
+    const solvedIds = new Set(['a'])
+    expect(filterExercises(exercises, 'math', 'solved', solvedIds).map((item) => item.id)).toEqual([
+      'a',
+    ])
+    expect(
+      filterExercises(exercises, 'math', 'unsolved', solvedIds).map((item) => item.id),
+    ).toEqual(['c'])
+  })
 })

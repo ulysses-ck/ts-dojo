@@ -45,6 +45,10 @@ export const en = {
     allCategories: 'All',
     categoryFilter: 'Filter by category',
     emptyCategory: 'No exercises in this category yet.',
+    statusFilter: 'Filter by status',
+    allStatuses: 'All',
+    unsolved: 'Unsolved',
+    emptyStatus: 'No exercises match this filter.',
   },
   exercise: {
     back: 'All exercises',

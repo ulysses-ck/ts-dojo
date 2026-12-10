@@ -19,6 +19,26 @@
   border-color: rgba(126, 231, 135, 0.28);
 }
 
+.isSolved .title,
+.isSolved .summary,
+.isSolved .footer {
+  opacity: 0.58;
+  filter: saturate(0.55);
+  transition:
+    opacity 140ms ease,
+    filter 140ms ease;
+}
+
+.card.isSolved:hover .title,
+.card.isSolved:hover .summary,
+.card.isSolved:hover .footer,
+.card.isSolved:focus-within .title,
+.card.isSolved:focus-within .summary,
+.card.isSolved:focus-within .footer {
+  opacity: 1;
+  filter: none;
+}
+
 .link {
   display: flex;
   flex-direction: column;
