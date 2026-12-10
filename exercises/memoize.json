@@ -2,19 +2,23 @@
   "id": "memoize",
   "title": "Memoize",
   "level": "intermediate",
+  "category": "functions",
   "tags": [
     "closures",
     "cache",
     "functions"
   ],
   "summary": "Cache results without changing the original function signature.",
-  "statement": "Implement a function that memoizes the results of another one.\n\n## Signature\n\n```ts\nexport function memoize<F extends (...args: any[]) => any>(fn: F): F\n```\n\n## Rules\n\n- When called with the same arguments, return the cached result without\n  invoking `fn` again.\n- Argument equality is by serializable value; `JSON.stringify(args)` is a valid\n  strategy.\n- The cache is per instance: every call to `memoize` creates its own cache.\n- One entry per argument combination: `(1, 2)` and `(2, 1)` are different.\n\n## Example\n\n```ts\nlet calls = 0\nconst sum = memoize((a: number, b: number) => {\n  calls += 1\n  return a + b\n})\n\nsum(1, 2)\nsum(1, 2)\n\ncalls // 1\n```\n",
+  "statement": "Implement a function that memoizes the results of another one.\n\n## Signature\n\n```ts\nexport function memoize<F extends (...args: any[]) => any>(fn: F): F\n```\n\n## Rules\n\n- When called with the same arguments, return the cached result without\n  invoking `fn` again.\n- Argument equality is by serializable value; `JSON.stringify(args)` is a valid\n  strategy.\n- The cache is per instance: every call to `memoize` creates its own cache.\n- One entry per argument combination: `(1, 2)` and `(2, 1)` are different.\n",
   "entry": "memoize",
   "starter": "export function memoize<F extends (...args: any[]) => any>(fn: F): F {\n  // TODO: store results so repeated calls are free.\n  return fn\n}\n",
   "solution": "export function memoize<F extends (...args: any[]) => any>(fn: F): F {\n  const cache = new Map<string, unknown>()\n\n  return ((...args: unknown[]) => {\n    const cacheKey = JSON.stringify(args)\n\n    if (!cache.has(cacheKey)) {\n      cache.set(cacheKey, fn(...args))\n    }\n\n    return cache.get(cacheKey)\n  }) as F\n}\n",
   "hints": [
     "The cache must live in the closure of the function you return.",
     "Use a single key for all arguments: JSON.stringify(args)."
+  ],
+  "examples": [
+    { "input": "let calls = 0\nconst sum = memoize((a: number, b: number) => {\n  calls += 1\n  return a + b\n})\nsum(1, 2)\nsum(1, 2)", "output": "calls // 1" }
   ],
   "tests": [
     {

@@ -1,0 +1,44 @@
+{
+  "id": "face-the-exit",
+  "title": "Face the exit",
+  "level": "intermediate",
+  "language": "typescript",
+  "tags": [
+    "sensors",
+    "turning"
+  ],
+  "summary": "Turn until the direction sensor says east, then walk to the exit.",
+  "statement": "The robot starts facing north and the exit is due east. Read `direction()` and turn right until the robot faces east, then move until `atGoal()` is true.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  while (direction() !== 'east') turnRight()\n  while (!atGoal()) move()\n}\n",
+  "hints": [
+    "`direction()` returns `north`, `east`, `south` or `west`."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight"
+  ],
+  "sensors": [
+    "direction",
+    "atGoal"
+  ],
+  "stepLimit": 15,
+  "rules": {},
+  "world": {
+    "width": 6,
+    "height": 6,
+    "start": {
+      "x": 0,
+      "y": 0,
+      "direction": "north"
+    },
+    "goal": {
+      "x": 5,
+      "y": 0
+    },
+    "walls": [],
+    "obstacles": [],
+    "objects": []
+  }
+}

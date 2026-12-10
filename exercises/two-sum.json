@@ -2,19 +2,25 @@
   "id": "two-sum",
   "title": "Two sum",
   "level": "intermediate",
+  "category": "algorithms",
   "tags": [
     "arrays",
     "hash map",
     "complexity"
   ],
   "summary": "Find a pair that adds up to a target in a single pass.",
-  "statement": "Given an array of integers `nums` and an integer `target`, return the\nindices `[i, j]` of the two numbers that add up to `target`.\n\n## Signature\n\n```ts\nexport function twoSum(nums: number[], target: number): [number, number] | null\n```\n\n## Rules\n\n- `i < j` and each element can be used only once.\n- Return `null` when there is no solution.\n- Assume there is **at most one** solution (or none).\n- Aim for a single pass: remember what you have already seen in a `Map`.\n\n## Examples\n\n```ts\ntwoSum([2, 7, 11, 15], 9) // [0, 1]\ntwoSum([3, 2, 4], 6)      // [1, 2]\ntwoSum([1, 2], 7)         // null\n```\n",
+  "statement": "Given an array of integers `nums` and an integer `target`, return the\nindices `[i, j]` of the two numbers that add up to `target`.\n\n## Signature\n\n```ts\nexport function twoSum(nums: number[], target: number): [number, number] | null\n```\n\n## Rules\n\n- `i < j` and each element can be used only once.\n- Return `null` when there is no solution.\n- Assume there is **at most one** solution (or none).\n- Aim for a single pass: remember what you have already seen in a `Map`.\n",
   "entry": "twoSum",
   "starter": "export function twoSum(nums: number[], target: number): [number, number] | null {\n  // TODO: find both indices in a single pass.\n  return null\n}\n",
   "solution": "export function twoSum(nums: number[], target: number): [number, number] | null {\n  const seen = new Map<number, number>()\n\n  for (let index = 0; index < nums.length; index += 1) {\n    const value = nums[index]\n    const complement = target - value\n    const previous = seen.get(complement)\n\n    if (previous !== undefined) {\n      return [previous, index]\n    }\n\n    seen.set(value, index)\n  }\n\n  return null\n}\n",
   "hints": [
     "Before storing the current number, ask whether its complement already appeared.",
     "The Map stores number → index so the whole thing stays O(n)."
+  ],
+  "examples": [
+    { "input": "twoSum([2, 7, 11, 15], 9)", "output": "[0, 1]" },
+    { "input": "twoSum([3, 2, 4], 6)", "output": "[1, 2]" },
+    { "input": "twoSum([1, 2], 7)", "output": "null" }
   ],
   "tests": [
     {

@@ -19,6 +19,37 @@
   border-color: rgba(126, 231, 135, 0.28);
 }
 
+.isSolved .title {
+  opacity: 0.72;
+}
+
+.isSolved .summary {
+  opacity: 0.85;
+}
+
+.isSolved .tests {
+  color: var(--muted);
+}
+
+.isSolved .title,
+.isSolved .summary,
+.isSolved .footer {
+  filter: saturate(0.55);
+  transition:
+    opacity 140ms ease,
+    filter 140ms ease;
+}
+
+.card.isSolved:hover .title,
+.card.isSolved:hover .summary,
+.card.isSolved:hover .footer,
+.card.isSolved:focus-within .title,
+.card.isSolved:focus-within .summary,
+.card.isSolved:focus-within .footer {
+  opacity: 1;
+  filter: none;
+}
+
 .link {
   display: flex;
   flex-direction: column;
@@ -32,6 +63,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .title {

@@ -11,3 +11,8 @@
   border-color: rgba(108, 182, 255, 0.3);
   color: var(--blue);
 }
+
+.category {
+  border-color: rgba(126, 231, 135, 0.24);
+  color: var(--accent);
+}

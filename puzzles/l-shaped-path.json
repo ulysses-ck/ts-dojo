@@ -1,0 +1,44 @@
+{
+  "id": "l-shaped-path",
+  "title": "L-shaped path",
+  "level": "beginner",
+  "language": "typescript",
+  "tags": [
+    "movement",
+    "loops"
+  ],
+  "summary": "Walk east, turn the corner and walk south to the exit.",
+  "statement": "The exit sits around a corner. Move four cells east, turn right, then move two cells south.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  for (let step = 0; step < 4; step += 1) move()\n  turnRight()\n  for (let step = 0; step < 2; step += 1) move()\n}\n",
+  "hints": [
+    "`turnRight()` faces the robot south when it was facing east."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight"
+  ],
+  "sensors": [
+    "atGoal",
+    "position"
+  ],
+  "stepLimit": 12,
+  "rules": {},
+  "world": {
+    "width": 6,
+    "height": 4,
+    "start": {
+      "x": 0,
+      "y": 0,
+      "direction": "east"
+    },
+    "goal": {
+      "x": 4,
+      "y": 2
+    },
+    "walls": [],
+    "obstacles": [],
+    "objects": []
+  }
+}

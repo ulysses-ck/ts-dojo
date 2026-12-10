@@ -23,7 +23,10 @@ export function ExerciseCard({ exercise, solved, onDelete }: ExerciseCardProps) 
         className={styles.link}
       >
         <div className={styles.top}>
-          <LevelBadge level={exercise.level} />
+          <div className={styles.badges}>
+            <LevelBadge level={exercise.level} />
+            <Tag tone="category">{t.categories[exercise.category]}</Tag>
+          </div>
           {solved && <SolvedBadge label={t.home.solved} />}
         </div>
 

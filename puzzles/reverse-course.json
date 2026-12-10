@@ -1,0 +1,44 @@
+{
+  "id": "reverse-course",
+  "title": "Reverse course",
+  "level": "beginner",
+  "language": "typescript",
+  "tags": [
+    "turning",
+    "movement"
+  ],
+  "summary": "Turn around and walk back to the exit.",
+  "statement": "The exit is behind the robot. Turn the robot around, then keep moving until `atGoal()` is true.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  turnLeft()\n  turnLeft()\n  while (!atGoal()) move()\n}\n",
+  "hints": [
+    "Two left turns or two right turns point the robot the other way."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight"
+  ],
+  "sensors": [
+    "atGoal",
+    "wallAhead"
+  ],
+  "stepLimit": 12,
+  "rules": {},
+  "world": {
+    "width": 6,
+    "height": 3,
+    "start": {
+      "x": 5,
+      "y": 1,
+      "direction": "east"
+    },
+    "goal": {
+      "x": 0,
+      "y": 1
+    },
+    "walls": [],
+    "obstacles": [],
+    "objects": []
+  }
+}

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import type { ExerciseDetail } from '@ts-dojo/shared'
 import { useI18n } from '../../i18n'
 import { renderMarkdown } from '../../lib/markdown'
+import { ExampleList } from '../ExampleList/ExampleList'
 import { Button } from '../ui/Button/Button'
 import { LevelBadge } from '../ui/LevelBadge/LevelBadge'
 import { Tag } from '../ui/Tag/Tag'
@@ -55,6 +56,8 @@ export function StatementPanel({ exercise, isOpen, onToggle }: StatementPanelPro
       {isOpen && (
         <div className={styles.body}>
           <div className={styles.prose} dangerouslySetInnerHTML={{ __html: html }} />
+
+          {exercise.examples.length > 0 && <ExampleList examples={exercise.examples} />}
 
           {exercise.hints.length > 0 && (
             <details className={styles.hints}>

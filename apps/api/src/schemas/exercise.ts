@@ -21,6 +21,22 @@ const testCaseSchema = t.Object({
   ),
 })
 
+const categorySchema = t.Union([
+  t.Literal('control-flow'),
+  t.Literal('data-structures'),
+  t.Literal('strings'),
+  t.Literal('functions'),
+  t.Literal('algorithms'),
+  t.Literal('math'),
+  t.Literal('async'),
+  t.Literal('parsing'),
+])
+
+const exerciseExampleSchema = t.Object({
+  input: t.String({ minLength: 1, description: 'Call or setup shown to the learner.' }),
+  output: t.String({ minLength: 1, description: 'Expected result for that input.' }),
+})
+
 export const exerciseBodySchema = t.Object({
   id: t.String({
     pattern: '^[a-z0-9][a-z0-9-]*$',
@@ -28,6 +44,7 @@ export const exerciseBodySchema = t.Object({
   }),
   title: t.String({ minLength: 1 }),
   level: t.Optional(t.Union([t.Literal('beginner'), t.Literal('intermediate'), t.Literal('advanced')])),
+  category: t.Optional(categorySchema),
   language: t.Optional(
     t.String({ pattern: '^[a-z0-9][a-z0-9-]*$', description: 'Runtime id. Defaults to typescript.' }),
   ),
@@ -41,6 +58,11 @@ export const exerciseBodySchema = t.Object({
   starter: t.String({ minLength: 1 }),
   solution: t.Optional(t.String({ description: 'Reference solution used by the ingestion gate.' })),
   hints: t.Optional(t.Array(t.String())),
+  examples: t.Array(exerciseExampleSchema, {
+    minItems: 1,
+    maxItems: 10,
+    description: 'Worked input/output pairs rendered in the workspace.',
+  }),
   tests: t.Array(testCaseSchema, { minItems: 1, maxItems: 100 }),
   order: t.Optional(t.Number()),
 })

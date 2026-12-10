@@ -12,6 +12,10 @@ paths:
 Start from [`examples/exercise.example.json`](../examples/exercise.example.json)
 — the dialog's **Load template** button uses exactly that file.
 
+For an end-to-end guide aimed at agents, see
+[AGENT-EXERCISE-GUIDE.md](./AGENT-EXERCISE-GUIDE.md). It is also served at
+`GET /api/exercise-guide`.
+
 ## Shape
 
 | Field | Type | Required | Notes |
@@ -19,6 +23,7 @@ Start from [`examples/exercise.example.json`](../examples/exercise.example.json)
 | `id` | string | yes | Lowercase letters, digits and dashes; primary key and URL segment. |
 | `title` | string | yes | Shown in the catalog and workspace. |
 | `level` | `beginner` \| `intermediate` \| `advanced` | no | Defaults to `beginner`. |
+| `category` | string | yes for new content | One of the eight keys below. Legacy payloads default to `data-structures`. |
 | `language` | string | no | Runtime id; defaults to `typescript`. Only TypeScript is supported. |
 | `tags` | string[] | no | Short labels, not translated. |
 | `summary` | string | no | One line shown under the title. |
@@ -27,11 +32,32 @@ Start from [`examples/exercise.example.json`](../examples/exercise.example.json)
 | `starter` | string | yes | TypeScript source loaded into the editor. Must fail at least one case. |
 | `solution` | string | yes | Reference solution used by the ingestion gate. Must pass every case. |
 | `hints` | string[] | no | Rendered inside a collapsible section. |
+| `examples` | ExerciseExample[] | yes | 1–10 `{ input, output }` pairs rendered as Input/Output cards. Do not repeat them in `statement`. |
 | `tests` | TestCase[] | yes | 1–100 cases. |
 | `order` | number | no | Sort hint; seed exercises use 1…N, imports land last. |
 
 The seed parser applies defaults, so `language` becomes `typescript`, `level`
-becomes `beginner`, and `tags`/`hints`/`summary` become empty values when omitted.
+becomes `beginner`, `category` becomes `data-structures`, and
+`tags`/`hints`/`summary` become empty values when omitted. `examples` has no
+fallback: a payload without at least one example is rejected.
+
+## Categories
+
+Every exercise has one primary category from this fixed taxonomy:
+
+| Key | UI label |
+| --- | --- |
+| `control-flow` | Control flow |
+| `data-structures` | Data structures |
+| `strings` | Strings |
+| `functions` | Functions |
+| `algorithms` | Algorithms |
+| `math` | Math |
+| `async` | Async |
+| `parsing` | Parsing |
+
+Use `tags` for secondary topics. `PUT /api/exercises/:id` keeps the stored
+category when the payload omits it, so older clients cannot reset it by accident.
 
 ## Test cases
 
@@ -70,6 +96,19 @@ Rules enforced by the runner:
 so write it as a short behaviour description. In Challenge mode the API replaces
 it with a generic `Test N` label and hides `expected`/`received` until every
 case passes; see `docs/CHALLENGE-MODE.md`.
+
+## Examples
+
+Every exercise declares 1–10 worked examples. Each one has a non-empty `input`
+(a call or setup expression) and `output` (the expected result as text). The
+workspace renders them as Input/Output cards after the statement, so do not
+repeat the same example inside `statement`.
+
+```json
+"examples": [
+  { "input": "fizzbuzz(5)", "output": "[\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\"]" }
+]
+```
 
 ## Ingestion gate
 
@@ -112,12 +151,43 @@ pnpm seed
 
 The `-v` flag destroys the local database. Use it only while developing content.
 
+## Bulk import
+
+`POST /api/exercises/bulk` creates a batch with partial success. Send 1–100
+exercises as a bare array or wrapped in `{ "exercises": [...] }`:
+
+```json
+{ "exercises": [ { "id": "one" }, { "id": "two" } ] }
+```
+
+The response is `200` when the top-level payload is valid, even when some items
+fail:
+
+```json
+{
+  "total": 3,
+  "created": [ /* ExerciseSummary */ ],
+  "skipped": [ { "index": 1, "id": "two", "reason": "exists" } ],
+  "failed": [
+    { "index": 2, "id": "three", "error": "The exercise is invalid.", "details": ["..."] }
+  ]
+}
+```
+
+Valid items are created, duplicates are skipped (never overwritten), and each
+failure is reported individually without rolling back the rest. A malformed
+top-level body (not an array or `{ exercises }`, empty, or over 100 items)
+returns `400` and creates nothing.
+
 ## Workflow: import at runtime
 
 1. Open `/exercises` and click **Add exercise**.
-2. Paste JSON or choose a file (max 256 KB).
-3. Click **Validate and add**. The API runs the gate, stores the exercise with
-   `origin: "custom"`, and opens it.
+2. Pick **Individual** to paste one exercise, or **Bulk** to paste an array or
+   `{ "exercises": [...] }` (max 2 MB). Bulk sends chunks of 10 and reports
+   progress.
+3. Click **Validate and add** (Individual) or **Validate and add all** (Bulk).
+   The API runs the gate, stores the exercise with `origin: "custom"`, and the
+   dialog shows the per-item result.
 
 Custom exercises can be updated with `PUT /api/exercises/:id` (same gate) and
 deleted with `DELETE /api/exercises/:id`. The current UI supports creating and
@@ -128,11 +198,14 @@ later.
 
 - [ ] `id` is a new slug that does not collide with `exercises/*.json` or an
       existing custom exercise.
+- [ ] `category` is one of the eight keys.
 - [ ] `entry` matches the exported function in `starter` and `solution`.
 - [ ] `starter` fails at least one case; `solution` passes every case.
 - [ ] Test names are short and describe the behavior, not the implementation.
 - [ ] Cases cover boundary values (empty input, zero, negatives, duplicates).
-- [ ] `statement` explains the signature, the rules and one example.
+- [ ] `examples` has 1–10 pairs with non-empty `input` and `output`, and is not
+      duplicated inside `statement`.
+- [ ] `statement` explains the signature and the rules.
 - [ ] `pnpm test`, `pnpm typecheck`, `pnpm build` and `pnpm seed` pass.
 - [ ] No machine-specific paths, secrets or environment details are committed.
 

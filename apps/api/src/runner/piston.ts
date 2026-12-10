@@ -32,6 +32,14 @@ export class PistonError extends Error {
 }
 
 /**
+ * Learner-facing copy for a run Piston killed at the time limit. Piston's own
+ * message ("Time limit exceeded (wall clock)") is written for tooling, not for
+ * someone debugging their first loop.
+ */
+export const EXECUTION_TIMEOUT_MESSAGE =
+  'Your program ran for longer than the time limit, so it was stopped. This usually means a loop never ends — check that every loop can finish.'
+
+/**
  * Sends one file to Piston and returns its raw run output. The harness inside
  * the file prints the structured result; this layer only transports it.
  */

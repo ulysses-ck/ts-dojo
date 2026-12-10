@@ -2,11 +2,12 @@
   "id": "triple",
   "title": "Triple a number",
   "level": "beginner",
+  "category": "math",
   "tags": [
     "numbers"
   ],
   "summary": "Return three times the input.",
-  "statement": "Implement `triple(value)`.\n\n## Signature\n\n```ts\nexport function triple(value: number): number\n```\n\n## Example\n\n```ts\ntriple(4) // 12\n```\n",
+  "statement": "Implement `triple(value)`.\n\n## Signature\n\n```ts\nexport function triple(value: number): number\n```\n",
   "entry": "triple",
   "starter": "export function triple(value: number): number {\n  // TODO: return value * 3.\n  return value\n}\n",
   "solution": "export function triple(value: number): number {\n  return value * 3\n}\n",
@@ -36,5 +37,11 @@
       "expected": -6
     }
   ],
-  "order": 10
+  "order": 10,
+  "examples": [
+    {
+      "input": "triple(4)",
+      "output": "12"
+    }
+  ]
 }

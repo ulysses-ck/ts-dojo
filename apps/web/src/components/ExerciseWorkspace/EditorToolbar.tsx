@@ -9,14 +9,18 @@ interface EditorToolbarProps {
   challengeActive: boolean
   hasSolution: boolean
   isRunning: boolean
+  isSubmitting: boolean
   resultsOpen: boolean
+  historyOpen: boolean
   focusMode: boolean
   onToggleChallenge: () => void
   onToggleResults: () => void
+  onToggleHistory: () => void
   onToggleFocus: () => void
   onReset: () => void
   onSolution: () => void
   onRun: () => void
+  onSubmit: () => void
 }
 
 export function EditorToolbar({
@@ -25,16 +29,21 @@ export function EditorToolbar({
   challengeActive,
   hasSolution,
   isRunning,
+  isSubmitting,
   resultsOpen,
+  historyOpen,
   focusMode,
   onToggleChallenge,
   onToggleResults,
+  onToggleHistory,
   onToggleFocus,
   onReset,
   onSolution,
   onRun,
+  onSubmit,
 }: EditorToolbarProps) {
   const { t } = useI18n()
+  const busy = isRunning || isSubmitting
 
   return (
     <div className={styles.toolbar}>
@@ -53,6 +62,15 @@ export function EditorToolbar({
           title={resultsOpen ? t.results.hide : t.results.show}
         >
           {t.results.title}
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={onToggleHistory}
+          aria-pressed={historyOpen}
+          aria-label={historyOpen ? t.history.hide : t.history.show}
+          title={historyOpen ? t.history.hide : t.history.show}
+        >
+          {t.history.title}
         </Button>
         <Button
           variant="ghost"
@@ -88,12 +106,15 @@ export function EditorToolbar({
           </Button>
         )}
         <Button
-          variant="primary"
+          variant="ghost"
           onClick={onRun}
-          disabled={isRunning}
+          disabled={busy}
           shortcut={t.exercise.runShortcut}
         >
-          {isRunning ? t.exercise.running : t.exercise.run}
+          {isRunning && !isSubmitting ? t.exercise.running : t.exercise.run}
+        </Button>
+        <Button variant="primary" onClick={onSubmit} disabled={busy}>
+          {isSubmitting ? t.exercise.submitting : t.exercise.submit}
         </Button>
       </div>
     </div>

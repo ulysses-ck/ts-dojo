@@ -1,0 +1,25 @@
+{
+  "id": "reach-the-exit",
+  "title": "Reach the exit",
+  "level": "beginner",
+  "language": "typescript",
+  "tags": ["movement", "loops"],
+  "summary": "Walk to the exit in a straight line.",
+  "statement": "The exit is five cells ahead of the robot. Write a loop that keeps moving until `atGoal()` is true.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  while (!atGoal()) move()\n}\n",
+  "hints": ["`atGoal()` returns true when the robot stands on the exit."],
+  "actions": ["move"],
+  "sensors": ["atGoal", "stepsLeft"],
+  "stepLimit": 20,
+  "rules": {},
+  "world": {
+    "width": 6,
+    "height": 3,
+    "start": { "x": 0, "y": 1, "direction": "east" },
+    "goal": { "x": 5, "y": 1 },
+    "walls": [],
+    "obstacles": [],
+    "objects": []
+  }
+}
