@@ -1,0 +1,1 @@
+ALTER TABLE "exercises" ADD COLUMN "examples" jsonb DEFAULT '[]'::jsonb NOT NULL;

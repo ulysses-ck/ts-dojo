@@ -1,0 +1,152 @@
+{
+  "id": "coin-cavern",
+  "title": "Coin cavern",
+  "level": "advanced",
+  "language": "typescript",
+  "tags": [
+    "maze",
+    "objects",
+    "collisions"
+  ],
+  "summary": "Thread a walled cavern, collecting three coins on the way out.",
+  "statement": "The cavern is walled and littered with obstacles. Follow the safe route: east, south, east, south, east, then south to the exit. Collect every coin and avoid every blocked move.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  for (let step = 0; step < 2; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnRight()\n  for (let step = 0; step < 2; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnLeft()\n  for (let step = 0; step < 3; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnRight()\n  for (let step = 0; step < 2; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnLeft()\n  for (let step = 0; step < 3; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnRight()\n  for (let step = 0; step < 2; step += 1) move()\n}\n",
+  "hints": [
+    "The required route never bumps into a wall, so one blocked move loses the avoid check."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight",
+    "collect"
+  ],
+  "sensors": [
+    "objectHere",
+    "atGoal"
+  ],
+  "stepLimit": 45,
+  "rules": {
+    "failOnCollision": true
+  },
+  "world": {
+    "width": 9,
+    "height": 7,
+    "start": {
+      "x": 0,
+      "y": 0,
+      "direction": "east"
+    },
+    "goal": {
+      "x": 8,
+      "y": 6
+    },
+    "walls": [
+      {
+        "x": 0,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 1
+      },
+      {
+        "x": 3,
+        "y": 1
+      },
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 6,
+        "y": 1
+      },
+      {
+        "x": 7,
+        "y": 1
+      },
+      {
+        "x": 8,
+        "y": 1
+      },
+      {
+        "x": 0,
+        "y": 5
+      },
+      {
+        "x": 1,
+        "y": 5
+      },
+      {
+        "x": 2,
+        "y": 5
+      },
+      {
+        "x": 3,
+        "y": 5
+      },
+      {
+        "x": 4,
+        "y": 5
+      },
+      {
+        "x": 5,
+        "y": 5
+      },
+      {
+        "x": 6,
+        "y": 5
+      },
+      {
+        "x": 7,
+        "y": 5
+      }
+    ],
+    "obstacles": [
+      {
+        "x": 3,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 2
+      },
+      {
+        "x": 7,
+        "y": 2
+      },
+      {
+        "x": 1,
+        "y": 4
+      },
+      {
+        "x": 3,
+        "y": 4
+      }
+    ],
+    "objects": [
+      {
+        "id": "coin-a",
+        "label": "coin A",
+        "x": 2,
+        "y": 2,
+        "required": true
+      },
+      {
+        "id": "coin-b",
+        "label": "coin B",
+        "x": 5,
+        "y": 2,
+        "required": true
+      },
+      {
+        "id": "coin-c",
+        "label": "coin C",
+        "x": 5,
+        "y": 4,
+        "required": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+CREATE TABLE "puzzles" (
+	"id" text PRIMARY KEY NOT NULL,
+	"title" text NOT NULL,
+	"level" text NOT NULL,
+	"language" text NOT NULL,
+	"tags" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"summary" text DEFAULT '' NOT NULL,
+	"statement" text NOT NULL,
+	"starter" text NOT NULL,
+	"solution" text NOT NULL,
+	"hints" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"actions" jsonb NOT NULL,
+	"sensors" jsonb NOT NULL,
+	"step_limit" integer NOT NULL,
+	"rules" jsonb DEFAULT '{}'::jsonb NOT NULL,
+	"world" jsonb NOT NULL,
+	"sort_order" integer,
+	"origin" text NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);

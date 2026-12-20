@@ -1,7 +1,11 @@
 import type { CaseResult, RunResult, TestCase } from '@ts-dojo/shared'
 import { buildProgram, RESULT_MARKER } from '../harness/program'
 import { getLanguageRunner } from './languages'
-import { executeInPiston, type PistonExecution } from './piston'
+import {
+  EXECUTION_TIMEOUT_MESSAGE,
+  executeInPiston,
+  type PistonExecution,
+} from './piston'
 
 export interface RunnableExercise {
   language: string
@@ -62,7 +66,7 @@ function parseExecution(execution: PistonExecution, fallbackDurationMs: number):
       logs: [],
       durationMs: execution.wallTimeMs || fallbackDurationMs,
       error: timedOut
-        ? 'Execution exceeded the time limit. Is there an infinite loop?'
+        ? EXECUTION_TIMEOUT_MESSAGE
         : `Execution failed with signal ${execution.signal}.${execution.stderr ? `\n${execution.stderr}` : ''}`,
     }
   }

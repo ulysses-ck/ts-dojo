@@ -1,3 +1,5 @@
+import type { ExerciseCategory } from './categories'
+
 export type Level = 'beginner' | 'intermediate' | 'advanced'
 
 /** Where an exercise came from. Seed rows are imported once and never edited. */
@@ -23,6 +25,14 @@ export interface TestCase {
   throws?: true | string
 }
 
+/** A worked example shown to the learner before they start coding. */
+export interface ExerciseExample {
+  /** Call or setup expression shown to the learner. */
+  input: string
+  /** Expected result for that input. */
+  output: string
+}
+
 /**
  * Full exercise, tests and reference solution included. This is the shape
  * stored in PostgreSQL and consumed by the runner; it is never sent to the
@@ -32,6 +42,8 @@ export interface Exercise {
   id: string
   title: string
   level: Level
+  /** Primary topic of the exercise. */
+  category: ExerciseCategory
   /** Runtime that executes the exercise. Only `typescript` is supported today. */
   language: string
   tags: string[]
@@ -43,6 +55,8 @@ export interface Exercise {
   starter: string
   solution?: string
   hints: string[]
+  /** Worked input/output pairs rendered in the workspace. */
+  examples: ExerciseExample[]
   tests: TestCase[]
   /** Suggested position in the catalog. */
   order?: number
@@ -58,6 +72,7 @@ export interface ExerciseSummary {
   id: string
   title: string
   level: Level
+  category: ExerciseCategory
   language: string
   tags: string[]
   summary: string
@@ -73,6 +88,28 @@ export interface ExerciseDetail extends ExerciseSummary {
   starter: string
   solution?: string
   hints: string[]
+  /** Worked input/output pairs rendered in the workspace. */
+  examples: ExerciseExample[]
+}
+
+export interface BulkExerciseSkip {
+  index: number
+  id: string
+  reason: 'exists'
+}
+
+export interface BulkExerciseFailure {
+  index: number
+  id?: string
+  error: string
+  details: string[]
+}
+
+export interface BulkExerciseResult {
+  total: number
+  created: ExerciseSummary[]
+  skipped: BulkExerciseSkip[]
+  failed: BulkExerciseFailure[]
 }
 
 export interface CaseResult {

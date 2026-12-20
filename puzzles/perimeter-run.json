@@ -1,0 +1,136 @@
+{
+  "id": "perimeter-run",
+  "title": "Perimeter run",
+  "level": "advanced",
+  "language": "typescript",
+  "tags": [
+    "loops",
+    "sensors",
+    "objects"
+  ],
+  "summary": "Circle the inner block and collect the three relics on the edge.",
+  "statement": "A block of obstacles fills the middle of the grid. Follow the outer edge: east along the top, south down the right side, then west along the bottom to the exit. Collect the relics at the top, right and bottom edges.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  while (!wallAhead()) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnRight()\n  while (!wallAhead()) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnRight()\n  while (!atGoal()) {\n    move()\n    if (objectHere()) collect()\n  }\n}\n",
+  "hints": [
+    "The outer boundary also counts as a wall for `wallAhead()`."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight",
+    "collect"
+  ],
+  "sensors": [
+    "wallAhead",
+    "objectHere",
+    "atGoal"
+  ],
+  "stepLimit": 50,
+  "rules": {
+    "failOnCollision": true
+  },
+  "world": {
+    "width": 9,
+    "height": 9,
+    "start": {
+      "x": 0,
+      "y": 0,
+      "direction": "east"
+    },
+    "goal": {
+      "x": 0,
+      "y": 8
+    },
+    "walls": [],
+    "obstacles": [
+      {
+        "x": 2,
+        "y": 2
+      },
+      {
+        "x": 3,
+        "y": 2
+      },
+      {
+        "x": 4,
+        "y": 2
+      },
+      {
+        "x": 5,
+        "y": 2
+      },
+      {
+        "x": 2,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 4,
+        "y": 3
+      },
+      {
+        "x": 5,
+        "y": 3
+      },
+      {
+        "x": 2,
+        "y": 4
+      },
+      {
+        "x": 3,
+        "y": 4
+      },
+      {
+        "x": 4,
+        "y": 4
+      },
+      {
+        "x": 5,
+        "y": 4
+      },
+      {
+        "x": 2,
+        "y": 5
+      },
+      {
+        "x": 3,
+        "y": 5
+      },
+      {
+        "x": 4,
+        "y": 5
+      },
+      {
+        "x": 5,
+        "y": 5
+      }
+    ],
+    "objects": [
+      {
+        "id": "relic-1",
+        "label": "top relic",
+        "x": 4,
+        "y": 0,
+        "required": true
+      },
+      {
+        "id": "relic-2",
+        "label": "right relic",
+        "x": 8,
+        "y": 4,
+        "required": true
+      },
+      {
+        "id": "relic-3",
+        "label": "bottom relic",
+        "x": 4,
+        "y": 8,
+        "required": true
+      }
+    ]
+  }
+}

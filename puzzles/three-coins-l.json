@@ -1,0 +1,68 @@
+{
+  "id": "three-coins-l",
+  "title": "Three coins",
+  "level": "intermediate",
+  "language": "typescript",
+  "tags": [
+    "objects",
+    "loops",
+    "routing"
+  ],
+  "summary": "Follow an L-shaped route and collect three coins.",
+  "statement": "Three coins sit along an L-shaped route. Sweep east, then south, and check `objectHere()` after every move so none is left behind.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  for (let step = 0; step < 5; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnRight()\n  for (let step = 0; step < 4; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnLeft()\n  move()\n}\n",
+  "hints": [
+    "Each `collect()` is an action and consumes a step."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight",
+    "collect"
+  ],
+  "sensors": [
+    "objectHere",
+    "atGoal"
+  ],
+  "stepLimit": 25,
+  "rules": {},
+  "world": {
+    "width": 7,
+    "height": 5,
+    "start": {
+      "x": 0,
+      "y": 0,
+      "direction": "east"
+    },
+    "goal": {
+      "x": 6,
+      "y": 4
+    },
+    "walls": [],
+    "obstacles": [],
+    "objects": [
+      {
+        "id": "coin-1",
+        "label": "coin 1",
+        "x": 2,
+        "y": 0,
+        "required": true
+      },
+      {
+        "id": "coin-2",
+        "label": "coin 2",
+        "x": 5,
+        "y": 2,
+        "required": true
+      },
+      {
+        "id": "coin-3",
+        "label": "coin 3",
+        "x": 5,
+        "y": 4,
+        "required": true
+      }
+    ]
+  }
+}

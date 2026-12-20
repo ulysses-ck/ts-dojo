@@ -3,7 +3,8 @@ import type { ExerciseDetail, ExerciseSummary } from '@ts-dojo/shared'
 import { useChallengeMode } from '../../hooks/use-challenge-mode'
 import { useDraft } from '../../hooks/use-draft'
 import { useExerciseRunner } from '../../hooks/use-exercise-runner'
-import { useResultsPanel } from '../../hooks/use-results-panel'
+import { useExerciseSubmissions } from '../../hooks/use-exercise-submissions'
+import { useWorkspacePanel } from '../../hooks/use-workspace-panel'
 import { useSidebarCollapsed } from '../../hooks/use-sidebar-collapsed'
 import { useI18n } from '../../i18n'
 import { getProgress, useProgress } from '../../lib/progress'
@@ -11,6 +12,7 @@ import { CodeEditor } from '../CodeEditor/CodeEditor'
 import { ExerciseSidebar } from '../ExerciseSidebar/ExerciseSidebar'
 import { ResultsPanel } from '../ResultsPanel/ResultsPanel'
 import { StatementPanel } from '../StatementPanel/StatementPanel'
+import { SubmissionHistory } from '../SubmissionHistory/SubmissionHistory'
 import { EditorToolbar } from './EditorToolbar'
 import styles from './ExerciseWorkspace.module.css'
 
@@ -25,7 +27,11 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
   const [code, setCode] = useState(() => getProgress()[exercise.id]?.code ?? exercise.starter)
   const [isStatementOpen, setIsStatementOpen] = useState(true)
   const [focusMode, setFocusMode] = useState(false)
-  const results = useResultsPanel()
+  const { panel, openResults, toggleResults, toggleHistory, close } =
+    useWorkspacePanel()
+  const submissions = useExerciseSubmissions(exercise.id, {
+    enabled: panel === 'history',
+  })
   const { collapsed, toggle: toggleSidebar } = useSidebarCollapsed()
   const {
     flag: challengeFlag,
@@ -33,12 +39,14 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
     active: challengeActive,
     toggle: toggleChallenge,
   } = useChallengeMode(exercise.id)
-  const { result, isRunning, runTests, clearResult } = useExerciseRunner({
-    exercise,
-    code,
-    challengeActive,
-    onRunStart: results.open,
-  })
+  const { result, isRunning, mode, error, runTests, submitSolution, clearResult } =
+    useExerciseRunner({
+      exercise,
+      code,
+      challengeActive,
+      onRunStart: openResults,
+    })
+  const isSubmitting = mode === 'submit'
 
   useDraft(exercise.id, code)
 
@@ -65,6 +73,12 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
     toggleChallenge()
   }
 
+  function handleRestore(nextCode: string) {
+    setCode(nextCode)
+    clearResult()
+    close()
+  }
+
   return (
     <div
       className={`${styles.workspace}${collapsed && !focusMode ? ` ${styles.compact}` : ''}${
@@ -81,50 +95,69 @@ export function ExerciseWorkspace({ exercise, all }: ExerciseWorkspaceProps) {
         />
       )}
 
-      <div className={styles.main}>
+      <div className={`${styles.main}${panel === null ? ` ${styles.noResults}` : ''}`}>
         {!focusMode && (
-          <StatementPanel
-            exercise={exercise}
-            isOpen={isStatementOpen}
-            onToggle={() => setIsStatementOpen((open) => !open)}
-          />
+          <div className={styles.statementArea}>
+            <StatementPanel
+              exercise={exercise}
+              isOpen={isStatementOpen}
+              onToggle={() => setIsStatementOpen((open) => !open)}
+            />
+          </div>
         )}
 
-        <div className={`${styles.grid}${!results.isOpen ? ` ${styles.noResults}` : ''}`}>
-          <section className={styles.editorPane}>
-            <EditorToolbar
-              isSolved={isSolved}
-              challengeFlag={challengeFlag}
-              challengeActive={challengeActive}
-              hasSolution={Boolean(exercise.solution)}
-              isRunning={isRunning}
-              resultsOpen={results.isOpen}
-              focusMode={focusMode}
-              onToggleChallenge={handleChallengeToggle}
-              onToggleResults={results.toggle}
-              onToggleFocus={() => setFocusMode((value) => !value)}
-              onReset={handleReset}
-              onSolution={handleSolution}
-              onRun={() => void runTests()}
-            />
+        <section className={styles.editorPane}>
+          <EditorToolbar
+            isSolved={isSolved}
+            challengeFlag={challengeFlag}
+            challengeActive={challengeActive}
+            hasSolution={Boolean(exercise.solution)}
+            isRunning={isRunning}
+            isSubmitting={isSubmitting}
+            resultsOpen={panel === 'results'}
+            historyOpen={panel === 'history'}
+            focusMode={focusMode}
+            onToggleChallenge={handleChallengeToggle}
+            onToggleResults={toggleResults}
+            onToggleHistory={toggleHistory}
+            onToggleFocus={() => setFocusMode((value) => !value)}
+            onReset={handleReset}
+            onSolution={handleSolution}
+            onRun={() => void runTests()}
+            onSubmit={() => void submitSolution()}
+          />
 
-            <CodeEditor
-              value={code}
-              path={`${exercise.id}.ts`}
-              onChange={setCode}
-              onRun={() => void runTests()}
-            />
-          </section>
-
-          {results.isOpen && (
-            <ResultsPanel
-              result={result}
-              isRunning={isRunning}
-              totalTests={exercise.testCount}
-              challenge={challengeActive}
-            />
+          {error && (
+            <p className={styles.runError} role="alert">
+              <span className={styles.runErrorLabel}>{t.exercise.submitError}</span>
+              {error}
+            </p>
           )}
-        </div>
+
+          <CodeEditor
+            value={code}
+            path={`${exercise.id}.ts`}
+            onChange={setCode}
+            onRun={() => void runTests()}
+          />
+        </section>
+
+        {panel !== null && (
+          <div className={styles.rail}>
+            {panel === 'results' && (
+              <ResultsPanel
+                result={result}
+                isRunning={isRunning}
+                totalTests={exercise.testCount}
+                challenge={challengeActive}
+              />
+            )}
+
+            {panel === 'history' && (
+              <SubmissionHistory state={submissions} onRestore={handleRestore} />
+            )}
+          </div>
+        )}
       </div>
     </div>
   )

@@ -1,0 +1,49 @@
+{
+  "id": "around-the-block",
+  "title": "Around the block",
+  "level": "beginner",
+  "language": "typescript",
+  "tags": [
+    "walls",
+    "sensors"
+  ],
+  "summary": "Step around a wall that blocks the direct path.",
+  "statement": "A single wall blocks the corridor. Follow it until `wallAhead()` is true, turn right, go around, then turn left and continue to the exit.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  while (!wallAhead()) move()\n  turnRight()\n  move()\n  turnLeft()\n  while (!wallAhead()) move()\n  turnLeft()\n  move()\n}\n",
+  "hints": [
+    "Turns cost a step, just like moves."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight"
+  ],
+  "sensors": [
+    "wallAhead",
+    "atGoal"
+  ],
+  "stepLimit": 20,
+  "rules": {},
+  "world": {
+    "width": 5,
+    "height": 3,
+    "start": {
+      "x": 0,
+      "y": 0,
+      "direction": "east"
+    },
+    "goal": {
+      "x": 4,
+      "y": 0
+    },
+    "walls": [
+      {
+        "x": 2,
+        "y": 0
+      }
+    ],
+    "obstacles": [],
+    "objects": []
+  }
+}

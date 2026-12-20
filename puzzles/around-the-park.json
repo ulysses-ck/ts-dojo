@@ -1,0 +1,59 @@
+{
+  "id": "around-the-park",
+  "title": "Around the park",
+  "level": "intermediate",
+  "language": "typescript",
+  "tags": [
+    "obstacles",
+    "routing"
+  ],
+  "summary": "Detour around a park that blocks the way to the exit.",
+  "statement": "A park occupies the middle of the grid. Go around it: move two cells east, climb two cells north, cross to the east side, then walk south to the exit. A collision fails the run.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  for (let step = 0; step < 2; step += 1) move()\n  turnLeft()\n  for (let step = 0; step < 2; step += 1) move()\n  turnRight()\n  for (let step = 0; step < 4; step += 1) move()\n  turnRight()\n  for (let step = 0; step < 2; step += 1) move()\n}\n",
+  "hints": [
+    "The obstacles are solid: plan the whole route before moving."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight"
+  ],
+  "sensors": [
+    "atGoal",
+    "position"
+  ],
+  "stepLimit": 25,
+  "rules": {
+    "failOnCollision": true
+  },
+  "world": {
+    "width": 7,
+    "height": 7,
+    "start": {
+      "x": 0,
+      "y": 3,
+      "direction": "east"
+    },
+    "goal": {
+      "x": 6,
+      "y": 3
+    },
+    "walls": [],
+    "obstacles": [
+      {
+        "x": 3,
+        "y": 2
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 4
+      }
+    ],
+    "objects": []
+  }
+}

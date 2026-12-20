@@ -1,0 +1,25 @@
+{
+  "id": "collect-the-key",
+  "title": "Collect the key",
+  "level": "intermediate",
+  "language": "typescript",
+  "tags": ["objects", "loops"],
+  "summary": "Walk to the key, collect it, then reach the exit.",
+  "statement": "The exit is locked. Move to the key, collect it, and then reach the exit to finish the puzzle.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  for (let step = 0; step < 3; step += 1) move()\n  turnRight()\n  move()\n  collect()\n  turnLeft()\n  for (let step = 0; step < 3; step += 1) move()\n  turnRight()\n  for (let step = 0; step < 3; step += 1) move()\n}\n",
+  "hints": ["Turns are actions too: each one consumes a step.", "Reach the key before collecting it."],
+  "actions": ["move", "turnLeft", "turnRight", "collect"],
+  "sensors": ["wallAhead", "objectHere", "atGoal", "position", "direction"],
+  "stepLimit": 60,
+  "rules": {},
+  "world": {
+    "width": 7,
+    "height": 5,
+    "start": { "x": 0, "y": 0, "direction": "east" },
+    "goal": { "x": 6, "y": 4 },
+    "walls": [],
+    "obstacles": [],
+    "objects": [{ "id": "key", "label": "key", "x": 3, "y": 1, "required": true }]
+  }
+}

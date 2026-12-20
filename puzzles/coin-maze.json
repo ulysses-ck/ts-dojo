@@ -1,0 +1,42 @@
+{
+  "id": "coin-maze",
+  "title": "Coin maze",
+  "level": "intermediate",
+  "language": "typescript",
+  "tags": ["maze", "objects", "conditions"],
+  "summary": "Collect three coins and reach the exit without hitting a wall.",
+  "statement": "The maze is split by two walls. Collect the three coins on the way to the exit. Every blocked move fails the run, so plan the turns carefully.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  for (let step = 0; step < 6; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnRight()\n  for (let step = 0; step < 3; step += 1) move()\n  turnRight()\n  for (let step = 0; step < 6; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnLeft()\n  for (let step = 0; step < 3; step += 1) move()\n  turnLeft()\n  for (let step = 0; step < 6; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n}\n",
+  "hints": ["Check `objectHere()` after each move so no coin is left behind."],
+  "actions": ["move", "turnLeft", "turnRight", "collect"],
+  "sensors": ["objectHere", "atGoal"],
+  "stepLimit": 80,
+  "rules": { "failOnCollision": true },
+  "world": {
+    "width": 7,
+    "height": 7,
+    "start": { "x": 0, "y": 0, "direction": "east" },
+    "goal": { "x": 6, "y": 6 },
+    "walls": [
+      { "x": 0, "y": 2 },
+      { "x": 1, "y": 2 },
+      { "x": 2, "y": 2 },
+      { "x": 3, "y": 2 },
+      { "x": 4, "y": 2 },
+      { "x": 5, "y": 2 },
+      { "x": 1, "y": 4 },
+      { "x": 2, "y": 4 },
+      { "x": 3, "y": 4 },
+      { "x": 4, "y": 4 },
+      { "x": 5, "y": 4 },
+      { "x": 6, "y": 4 }
+    ],
+    "obstacles": [],
+    "objects": [
+      { "id": "coin-1", "label": "coin 1", "x": 3, "y": 0, "required": true },
+      { "id": "coin-2", "label": "coin 2", "x": 3, "y": 3, "required": true },
+      { "id": "coin-3", "label": "coin 3", "x": 3, "y": 6, "required": true }
+    ]
+  }
+}

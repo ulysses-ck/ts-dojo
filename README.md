@@ -1,7 +1,8 @@
 # ts.dojo
 
 A local, full-stack TypeScript dojo. Read a short exercise, solve it in a real
-editor, and run its tests on a self-hosted execution service.
+editor, and run its tests on a self-hosted execution service. A separate puzzle
+section adds deterministic robot programming on a Canvas board.
 
 ![Exercise workspace](docs/screenshot.png)
 
@@ -20,7 +21,17 @@ editor, and run its tests on a self-hosted execution service.
   once; after that the database is authoritative.
 - **Validated ingestion**: an exercise is stored only after its reference
   solution passes every case and its starter fails at least one.
-- **Local progress**: drafts and solved flags live in `localStorage`.
+- **Submission history**: **Run tests** never saves; **Submit solution** stores
+  the code, per-case result, duration and metrics. Browse, diff, restore and
+  clear each exercise's history.
+- **Robot puzzles**: a separate catalog of deterministic grid puzzles. The
+  program calls actions such as `move()` and sensors such as `wallAhead()`; the
+  API validates and replays the sandbox action log to produce the checks, and the
+  board animates the trace on Canvas 2D.
+- **Estimated metrics**: Sonar-like cognitive complexity plus a static Big O
+  estimate for TypeScript, clearly labelled as estimates.
+- **Local progress**: drafts, solved flags and the panel choice live in
+  `localStorage`; submissions live in PostgreSQL.
 - **OpenAPI docs**: the API publishes a live document at `/openapi`.
 - **Typed end to end**: shared contracts in `@ts-dojo/shared`, Drizzle-inferred
   table types, and Elysia request schemas that generate OpenAPI.
@@ -46,8 +57,8 @@ apps/
   web/                React SPA (Vite)
     src/
       routes/         TanStack Router file-based routes
-      components/     UI components
-      lib/            API client, progress, Markdown, Monaco setup
+      components/     UI components, including PuzzleBoard (Canvas 2D)
+      lib/            API client, progress stores, Markdown, Monaco setup
       i18n/           Typed message catalogs (English now)
   api/                Elysia API
     src/
@@ -55,11 +66,14 @@ apps/
       db/             Drizzle schema, client, migrations, repository
       runner/         TypeScript transpile, Piston client, orchestration
       harness/        In-sandbox runtime (equality, throws, console capture)
-      services/       Ingestion validation
+      puzzles/        Puzzle engine, sandbox program, Piston run and replay
+      metrics/        Static cognitive-complexity and Big O providers
+      services/       Ingestion validation, submission records and guides
     drizzle/          Generated SQL migrations
 packages/
-  shared/             Types and the exercise parser shared by both apps
+  shared/             Types and parsers shared by both apps
 exercises/            Seed content, one JSON file per exercise
+puzzles/              Seed robot puzzles, one JSON file per puzzle
 examples/             Importable example exercise
 docs/                 Spec, decisions and authoring guide
 docker-compose.yml    PostgreSQL + Piston
@@ -94,7 +108,7 @@ curl -fsS -X POST http://127.0.0.1:2000/api/v2/packages \
   -H 'content-type: application/json' \
   -d '{"language":"node","version":"20.11.1"}'
 
-# 5. Create the schema and import the repository exercises once
+# 5. Create the schema and import the repository exercises and puzzles once
 pnpm seed
 
 # 6. API + web dev servers
@@ -123,7 +137,7 @@ Then open the API URL (`http://127.0.0.1:3001` by default).
 | --- | --- |
 | `pnpm dev` | Runs the API and Vite together |
 | `pnpm dev:web` / `pnpm dev:api` | Runs one side only |
-| `pnpm seed` | Applies migrations and inserts missing seed exercises |
+| `pnpm seed` | Applies migrations and inserts missing seed exercises and puzzles |
 | `pnpm db:generate` | Generates a SQL migration after a schema change |
 | `pnpm db:migrate` | Applies pending migrations without seeding |
 | `pnpm build` | Type-checks and builds the SPA |
@@ -147,6 +161,30 @@ Piston provides isolation and resource limits; the harness provides the exercise
 runner. Neither is a security boundary for hostile code, which is why the stack
 is local-only.
 
+**Run tests** stops after step 6. **Submit solution** performs the same work and
+then persists an immutable submission through
+`POST /api/exercises/:id/submissions`, including failed attempts. Only Submit
+writes history.
+
+## Submission history and metrics
+
+History is server-side and immutable. Each Submit stores the submitted code,
+per-case results, status, measured duration, language and metrics; Run never
+writes. The workspace panel lists submissions newest first, 50 at a time, and
+lets you open a detail, diff it against an older submission, restore its code to
+the editor and clear the history. Clearing history does not touch the draft or
+solved state.
+
+Metrics are best effort and TypeScript-only for now. The provider reports a
+Sonar-like cognitive complexity and a static estimated Big O; the UI labels the
+Big O as **Estimated** and shows the measured duration separately. A language
+without a provider stores `metrics: null`. Failed Challenge submissions are
+redacted before storage, so history cannot reveal hidden tests.
+
+Robot puzzles reuse the same history. Their submissions store `target_kind =
+'puzzle'`, `metrics: null` and `challenge: false`; the trace of a puzzle attempt
+is ephemeral and is never stored.
+
 ## API
 
 | Method | Path | Purpose |
@@ -155,9 +193,25 @@ is local-only.
 | `GET` | `/api/exercises` | Catalog (no tests, no statements) |
 | `GET` | `/api/exercises/:id` | Workspace payload (statement, starter, hints, solution) |
 | `POST` | `/api/exercises` | Validates by execution, then stores with `origin: "custom"` |
-| `PUT` | `/api/exercises/:id` | Re-validates and updates a custom exercise |
+| `POST` | `/api/exercises/bulk` | Imports 1–100 exercises with per-item partial success |
+| `GET` | `/api/exercise-guide` | Markdown guide for authoring exercise JSON |
+| `PUT` | `/api/exercises/:id` | Re-validates and updates a custom exercise; an omitted `category` is preserved |
 | `DELETE` | `/api/exercises/:id` | Deletes a custom exercise; seed rows are protected |
 | `POST` | `/api/exercises/:id/run` | Runs a submission against the stored tests |
+| `POST` | `/api/exercises/:id/submissions` | Executes and stores an immutable submission |
+| `GET` | `/api/exercises/:id/submissions` | Submission history, newest first; `limit`/`offset` |
+| `DELETE` | `/api/exercises/:id/submissions` | Clears one exercise's history; idempotent |
+| `GET` | `/api/puzzles` | Puzzle catalog (no worlds, solutions or programs) |
+| `GET` | `/api/puzzle-guide` | Markdown guide for authoring puzzle JSON |
+| `GET` | `/api/puzzles/:id` | Puzzle workspace payload (statement, starter, world, solution) |
+| `POST` | `/api/puzzles` | Validates by execution, then stores with `origin: "custom"` |
+| `PUT` | `/api/puzzles/:id` | Re-validates and updates a custom puzzle; seed rows are protected |
+| `DELETE` | `/api/puzzles/:id` | Deletes a custom puzzle and its submissions |
+| `POST` | `/api/puzzles/:id/run` | Runs a program and returns checks plus an ephemeral trace |
+| `POST` | `/api/puzzles/:id/submissions` | Executes and stores an immutable puzzle submission |
+| `GET` | `/api/puzzles/:id/submissions` | Puzzle history, newest first; `limit`/`offset` |
+| `DELETE` | `/api/puzzles/:id/submissions` | Clears one puzzle's history; idempotent |
+| `GET` | `/api/submissions/:id` | One submission with code, cases and metrics |
 
 Interactive documentation is at `/openapi`; the raw OpenAPI document is at
 `/openapi/json`.
@@ -168,12 +222,53 @@ Seed files live in [`exercises/`](exercises/). `pnpm seed` inserts any exercise
 whose id is missing and never overwrites an existing row: once imported, the
 database is the source of truth.
 
+Every exercise has one primary category (`control-flow`, `data-structures`,
+`strings`, `functions`, `algorithms`, `math`, `async` or `parsing`) plus optional
+free-form tags. The catalog can filter by category.
+
 To add or replace content afterwards, use the **Add exercise** dialog in the web
-app (or `POST /api/exercises`). Custom exercises can be edited with `PUT` and
-deleted with `DELETE`.
+app: the **Individual** tab sends one exercise, and the **Bulk** tab sends an
+array or `{ "exercises": [...] }` in chunks of 10. The same operations are
+available through `POST /api/exercises` and `POST /api/exercises/bulk`. Custom
+exercises can be edited with `PUT` and deleted with `DELETE`. The canonical guide
+for agents is [`docs/AGENT-EXERCISE-GUIDE.md`](docs/AGENT-EXERCISE-GUIDE.md), also
+served at `GET /api/exercise-guide`.
 
 The full format, test-case semantics and ingestion rules are in
 [`docs/AUTHORING.md`](docs/AUTHORING.md).
+
+## Robot puzzles
+
+Puzzles are deterministic, turn-based grid worlds, separate from exercises. A
+solution is one `export function main()` that calls the puzzle's allowed actions
+(`move`, `turnLeft`, `turnRight`, `collect`, `wait`) and sensors (`wallAhead`,
+`objectHere`, `atGoal`, `position`, `direction`, `stepsLeft`). Every action
+consumes a step; sensors are free. The server runs the program on Piston, accepts
+only an action log from the sandbox, and replays that log with the shared engine
+to produce the authoritative checks and trace.
+
+- **Checks** cover reaching the goal, collecting required objects, optionally
+  avoiding collisions (`failOnCollision`), finishing within the step limit and,
+  on a runtime error, completing the program. All checks must pass for the
+  puzzle to count as solved.
+- **Run** never writes. **Submit** stores failed and passing attempts in the same
+  PostgreSQL history as exercises (`target_kind = 'puzzle'`, `metrics: null`,
+  `challenge: false`). The trace is ephemeral: it is returned for the attempt just
+  made and is never stored.
+- **Replay** uses a native Canvas 2D board with play/pause, restart, skip to end
+  and `1x`/`2x`/`4x` speeds. It respects reduced motion, has a text alternative
+  and keeps the board visible above Results/History.
+- **Progress** (drafts and solved flags) lives in a separate
+  `ts-dojo:puzzle-progress:v1` local store.
+- **No new dependencies**: no game engine, physics, editor or network features.
+
+Seed puzzles live in [`puzzles/`](puzzles/); `pnpm seed` validates every reference
+solution and starter before inserting missing rows, and never overwrites existing
+ones. Author custom puzzles with the same JSON through `POST /api/puzzles` and
+`PUT /api/puzzles/:id`; there is no visual editor or import dialog in V1. The
+canonical guide is
+[`docs/AGENT-PUZZLE-GUIDE.md`](docs/AGENT-PUZZLE-GUIDE.md), also served at
+`GET /api/puzzle-guide`.
 
 ## Tests
 
@@ -183,7 +278,14 @@ The full format, test-case semantics and ingestion rules are in
 2. the in-sandbox harness (structural equality, `throws`, async cases, console
    capture, compile errors);
 3. every seed file and the documented example: the reference solution passes all
-   cases and the starter fails at least one.
+   cases and the starter fails at least one;
+4. submission status mapping, Challenge redaction, best-effort metrics and the
+   submission HTTP routes with mocked repositories and runner;
+5. the TypeScript cognitive-complexity and estimated Big O fixtures, plus the
+   line diff helper;
+6. the puzzle parser, engine and replay (actions, sensors, step limit, collision
+   rule, trace frames and check order), every seed puzzle's reference and
+   starter, the puzzle HTTP routes and the docs/guide test.
 
 The database and Piston integration are exercised by the manual flow above.
 

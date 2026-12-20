@@ -1,0 +1,62 @@
+{
+  "id": "no-wasted-steps",
+  "title": "No wasted steps",
+  "level": "advanced",
+  "language": "typescript",
+  "tags": [
+    "optimization",
+    "stepping",
+    "objects"
+  ],
+  "summary": "Collect both gems and reach the exit within an exact step budget.",
+  "statement": "The step limit is exactly enough for the shortest route. Collect both gems and reach the exit without a single wasted turn or move; one extra action hits the limit.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  for (let step = 0; step < 2; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnRight()\n  for (let step = 0; step < 2; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnLeft()\n  for (let step = 0; step < 3; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnRight()\n  move()\n}\n",
+  "hints": [
+    "Count every action, including turns and collects."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight",
+    "collect"
+  ],
+  "sensors": [
+    "objectHere",
+    "atGoal",
+    "stepsLeft"
+  ],
+  "stepLimit": 13,
+  "rules": {},
+  "world": {
+    "width": 6,
+    "height": 4,
+    "start": {
+      "x": 0,
+      "y": 0,
+      "direction": "east"
+    },
+    "goal": {
+      "x": 5,
+      "y": 3
+    },
+    "walls": [],
+    "obstacles": [],
+    "objects": [
+      {
+        "id": "gem-a",
+        "label": "gem A",
+        "x": 2,
+        "y": 0,
+        "required": true
+      },
+      {
+        "id": "gem-b",
+        "label": "gem B",
+        "x": 5,
+        "y": 2,
+        "required": true
+      }
+    ]
+  }
+}

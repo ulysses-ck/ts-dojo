@@ -1,4 +1,5 @@
-import type { Exercise, Level, TestCase } from './types'
+import { DEFAULT_CATEGORY, EXERCISE_CATEGORIES, type ExerciseCategory } from './categories'
+import type { Exercise, ExerciseExample, Level, TestCase } from './types'
 
 const LEVELS: readonly Level[] = ['beginner', 'intermediate', 'advanced']
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/
@@ -7,12 +8,17 @@ const LANGUAGE_PATTERN = /^[a-z0-9][a-z0-9-]*$/
 /** Default runtime for exercises that do not declare one. */
 export const DEFAULT_LANGUAGE = 'typescript'
 
+export interface ParseExerciseOptions {
+  /** Category used when the payload omits the field. */
+  defaultCategory?: ExerciseCategory
+}
+
 /**
  * Validates a raw exercise (for example, the JSON a person or an agent pastes)
  * and returns a normalized copy. Throws an `Error` that points at the offending
  * field.
  */
-export function parseExercise(input: unknown): Exercise {
+export function parseExercise(input: unknown, options: ParseExerciseOptions = {}): Exercise {
   if (!isRecord(input)) {
     throw new Error('An exercise must be a JSON object.')
   }
@@ -48,6 +54,15 @@ export function parseExercise(input: unknown): Exercise {
     throw new Error('The "entry" field must be a valid JavaScript identifier.')
   }
 
+  const examplesRaw = input.examples
+  if (!Array.isArray(examplesRaw) || examplesRaw.length === 0) {
+    throw new Error('The "examples" field must be an array with at least one example.')
+  }
+  if (examplesRaw.length > 10) {
+    throw new Error('The "examples" field accepts at most 10 examples.')
+  }
+  const examples = examplesRaw.map((example, index) => parseExample(example, index))
+
   const order = input.order
   if (order !== undefined && (typeof order !== 'number' || !Number.isFinite(order))) {
     throw new Error('The "order" field must be a number.')
@@ -57,6 +72,7 @@ export function parseExercise(input: unknown): Exercise {
     id,
     title: readString(input, 'title', { required: true }),
     level: level as Level,
+    category: readCategory(input, options.defaultCategory ?? DEFAULT_CATEGORY),
     language,
     tags,
     summary: readString(input, 'summary', { fallback: '' }),
@@ -65,9 +81,40 @@ export function parseExercise(input: unknown): Exercise {
     starter: readString(input, 'starter', { required: true }),
     solution: readString(input, 'solution', { fallback: '' }),
     hints,
+    examples,
     tests: testsRaw.map((test, index) => parseTestCase(test, index)),
     ...(order === undefined ? {} : { order }),
   }
+}
+
+function readCategory(
+  record: Record<string, unknown>,
+  fallback: ExerciseCategory,
+): ExerciseCategory {
+  const value = record.category
+  if (value === undefined) return fallback
+  if (typeof value !== 'string' || !EXERCISE_CATEGORIES.includes(value as ExerciseCategory)) {
+    throw new Error(`The "category" field must be one of: ${EXERCISE_CATEGORIES.join(', ')}.`)
+  }
+  return value as ExerciseCategory
+}
+
+function parseExample(input: unknown, index: number): ExerciseExample {
+  if (!isRecord(input)) {
+    throw new Error(`The "examples" field entry #${index + 1} must be an object.`)
+  }
+
+  const value = input.input
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new Error(`The "examples" field entry #${index + 1} needs a non-empty "input" string.`)
+  }
+
+  const output = input.output
+  if (typeof output !== 'string' || output.trim() === '') {
+    throw new Error(`The "examples" field entry #${index + 1} needs a non-empty "output" string.`)
+  }
+
+  return { input: value, output }
 }
 
 function parseTestCase(input: unknown, index: number): TestCase {

@@ -1,0 +1,28 @@
+{
+  "id": "turn-the-corner",
+  "title": "Turn the corner",
+  "level": "beginner",
+  "language": "typescript",
+  "tags": ["turning", "sensors"],
+  "summary": "Follow the wall, turn the corner and reach the exit.",
+  "statement": "A wall blocks the robot to the east. Move until `wallAhead()` is true, turn right, then keep moving until the wall blocks the way again.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  while (!wallAhead()) move()\n  turnRight()\n  while (!wallAhead()) move()\n}\n",
+  "hints": ["`turnRight()` changes the direction the robot faces and consumes a step."],
+  "actions": ["move", "turnLeft", "turnRight"],
+  "sensors": ["wallAhead", "atGoal"],
+  "stepLimit": 25,
+  "rules": {},
+  "world": {
+    "width": 6,
+    "height": 5,
+    "start": { "x": 0, "y": 0, "direction": "east" },
+    "goal": { "x": 4, "y": 3 },
+    "walls": [
+      { "x": 5, "y": 0 },
+      { "x": 4, "y": 4 }
+    ],
+    "obstacles": [],
+    "objects": []
+  }
+}

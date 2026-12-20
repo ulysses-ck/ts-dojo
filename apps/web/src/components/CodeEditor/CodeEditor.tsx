@@ -1,5 +1,6 @@
 import Editor, { type OnMount } from '@monaco-editor/react'
-import { useRef } from 'react'
+import { typescriptDefaults } from 'monaco-editor/languages/features/typescript/register'
+import { useEffect, useRef } from 'react'
 import { useI18n } from '../../i18n'
 import '../../lib/monaco'
 import styles from './CodeEditor.module.css'
@@ -9,15 +10,45 @@ interface CodeEditorProps {
   path: string
   onChange: (value: string) => void
   onRun: () => void
+  /** Extra TypeScript declarations for globals injected by the runner. */
+  extraLib?: string
+  ariaLabel?: string
+  loadingLabel?: string
 }
 
-export function CodeEditor({ value, path, onChange, onRun }: CodeEditorProps) {
+export function CodeEditor({
+  value,
+  path,
+  onChange,
+  onRun,
+  extraLib,
+  ariaLabel,
+  loadingLabel,
+}: CodeEditorProps) {
   const { t } = useI18n()
   const runRef = useRef(onRun)
   runRef.current = onRun
+  const extraLibRef = useRef<{ dispose: () => void } | null>(null)
+
+  useEffect(
+    () => () => {
+      extraLibRef.current?.dispose()
+      extraLibRef.current = null
+    },
+    [],
+  )
 
   const handleMount: OnMount = (editor, monaco) => {
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current())
+
+    extraLibRef.current?.dispose()
+    extraLibRef.current = null
+    if (extraLib) {
+      extraLibRef.current = typescriptDefaults.addExtraLib(
+        extraLib,
+        'puzzle-globals.d.ts',
+      )
+    }
   }
 
   return (
@@ -30,7 +61,9 @@ export function CodeEditor({ value, path, onChange, onRun }: CodeEditorProps) {
         value={value}
         onChange={(next) => onChange(next ?? '')}
         onMount={handleMount}
-        loading={<div className={styles.loading}>{t.exercise.editorLoading}</div>}
+        loading={
+          <div className={styles.loading}>{loadingLabel ?? t.exercise.editorLoading}</div>
+        }
         options={{
           automaticLayout: true,
           fontFamily:
@@ -50,7 +83,7 @@ export function CodeEditor({ value, path, onChange, onRun }: CodeEditorProps) {
           hideCursorInOverviewRuler: true,
           contextmenu: false,
           wordWrap: 'on',
-          ariaLabel: t.exercise.editorAria,
+          ariaLabel: ariaLabel ?? t.exercise.editorAria,
         }}
       />
     </div>

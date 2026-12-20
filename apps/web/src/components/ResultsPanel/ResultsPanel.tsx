@@ -14,21 +14,29 @@ interface ResultsPanelProps {
   isRunning: boolean
   totalTests: number
   challenge: boolean
+  scope?: 'exercise' | 'puzzle'
 }
 
-export function ResultsPanel({ result, isRunning, totalTests, challenge }: ResultsPanelProps) {
+export function ResultsPanel({
+  result,
+  isRunning,
+  totalTests,
+  challenge,
+  scope = 'exercise',
+}: ResultsPanelProps) {
   const { t } = useI18n()
+  const copy = scope === 'puzzle' ? t.puzzles.results : t.results
   const passed = result?.cases.filter((test) => test.status === 'pass').length ?? 0
 
   return (
     <section className={styles.results} aria-live="polite">
       <header className={styles.header}>
-        <h2 className={styles.title}>{t.results.title}</h2>
+        <h2 className={styles.title}>{copy.title}</h2>
         {result?.kind === 'ok' && (
           <span
             className={`${styles.score}${passed === totalTests ? ` ${styles.scorePerfect}` : ''}`}
           >
-            {t.results.passed(passed, totalTests)}
+            {copy.passed(passed, totalTests)}
           </span>
         )}
         {result && <span className={styles.time}>{t.results.duration(result.durationMs)}</span>}
@@ -37,12 +45,16 @@ export function ResultsPanel({ result, isRunning, totalTests, challenge }: Resul
       <div className={styles.body}>
         {isRunning ? (
           <p className={styles.placeholder}>
-            <Spinner /> {t.results.running}
+            <Spinner /> {copy.running}
           </p>
         ) : !result ? (
-          <p className={styles.placeholder}>{t.results.idle}</p>
+          <p className={styles.placeholder}>{copy.idle}</p>
         ) : (
-          <ResultContent result={result} challenge={challenge} />
+          <ResultContent
+            result={result}
+            challenge={scope === 'exercise' && challenge}
+            scope={scope}
+          />
         )}
 
         {!isRunning && result && (
@@ -60,8 +72,17 @@ export function ResultsPanel({ result, isRunning, totalTests, challenge }: Resul
   )
 }
 
-function ResultContent({ result, challenge }: { result: RunResult; challenge: boolean }) {
+function ResultContent({
+  result,
+  challenge,
+  scope,
+}: {
+  result: RunResult
+  challenge: boolean
+  scope: 'exercise' | 'puzzle'
+}) {
   const { t } = useI18n()
+  const copy = scope === 'puzzle' ? t.puzzles.results : t.results
 
   if (result.kind !== 'ok') {
     const titles = {
@@ -85,7 +106,7 @@ function ResultContent({ result, challenge }: { result: RunResult; challenge: bo
   return (
     <>
       <p className={`${styles.summary}${allPassed ? ` ${styles.summaryPerfect}` : ''}`}>
-        {allPassed ? t.results.allPassed : t.results.someFailed}
+        {allPassed ? copy.allPassed : copy.someFailed}
       </p>
 
       {challenge && !result.revealed && (
@@ -95,14 +116,27 @@ function ResultContent({ result, challenge }: { result: RunResult; challenge: bo
 
       <ul className={styles.caseList}>
         {result.cases.map((test, index) => (
-          <CaseRow key={`${index}-${test.name ?? 'hidden'}`} test={test} index={index} />
+          <CaseRow
+            key={`${index}-${test.name ?? 'hidden'}`}
+            test={test}
+            index={index}
+            showDuration={scope === 'exercise'}
+          />
         ))}
       </ul>
     </>
   )
 }
 
-function CaseRow({ test, index }: { test: CaseResult; index: number }) {
+function CaseRow({
+  test,
+  index,
+  showDuration,
+}: {
+  test: CaseResult
+  index: number
+  showDuration: boolean
+}) {
   const { t } = useI18n()
   const label = t.results[test.status]
 
@@ -115,7 +149,9 @@ function CaseRow({ test, index }: { test: CaseResult; index: number }) {
       <div className={styles.content}>
         <div className={styles.top}>
           <span className={styles.name}>{test.name ?? t.results.testNumber(index + 1)}</span>
-          <span className={styles.caseTime}>{t.results.duration(test.durationMs)}</span>
+          {showDuration && (
+            <span className={styles.caseTime}>{t.results.duration(test.durationMs)}</span>
+          )}
         </div>
         <span className="sr-only">{label}</span>
 

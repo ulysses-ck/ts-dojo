@@ -5,12 +5,9 @@ export function Tag({
   tone = 'neutral',
   children,
 }: {
-  tone?: 'neutral' | 'local'
+  tone?: 'neutral' | 'local' | 'category'
   children: ReactNode
 }) {
-  return (
-    <span className={`${styles.tag}${tone === 'local' ? ` ${styles.local}` : ''}`}>
-      {children}
-    </span>
-  )
+  const toneClass = tone === 'neutral' ? '' : ` ${styles[tone]}`
+  return <span className={`${styles.tag}${toneClass}`}>{children}</span>
 }

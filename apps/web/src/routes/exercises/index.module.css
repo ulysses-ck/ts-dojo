@@ -4,6 +4,13 @@
   gap: 40px;
 }
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+}
+
 .emptyState {
   padding: 48px;
   border: 1px dashed var(--border-strong);

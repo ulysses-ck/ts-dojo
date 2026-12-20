@@ -1,8 +1,16 @@
 import type {
   ApiError,
+  BulkExerciseResult,
   ExerciseDetail,
   ExerciseSummary,
+  PuzzleDetail,
+  PuzzleRunResult,
+  PuzzleSubmitResponse,
+  PuzzleSummary,
   RunResult,
+  Submission,
+  SubmissionPage,
+  SubmissionTargetKind,
 } from '@ts-dojo/shared'
 
 /** Error thrown by the API client, carrying the server's structured details. */
@@ -65,6 +73,15 @@ export function createExercise(input: unknown): Promise<ExerciseDetail> {
   })
 }
 
+export function bulkCreateExercises(input: unknown): Promise<BulkExerciseResult> {
+  return request<BulkExerciseResult>('/api/exercises/bulk', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+}
+
+export const exerciseGuideUrl = '/api/exercise-guide'
+
 export function deleteExercise(id: string): Promise<void> {
   return request<void>(`/api/exercises/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
@@ -78,4 +95,105 @@ export function runExerciseCode(
     method: 'POST',
     body: JSON.stringify({ code, ...(challenge ? { challenge: true } : {}) }),
   })
+}
+
+export function createExerciseSubmission(
+  id: string,
+  code: string,
+  challenge = false,
+): Promise<Submission> {
+  return request<Submission>(
+    `/api/exercises/${encodeURIComponent(id)}/submissions`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ code, ...(challenge ? { challenge: true } : {}) }),
+    },
+  )
+}
+
+export function listExerciseSubmissions(
+  id: string,
+  options: { limit?: number; offset?: number } = {},
+): Promise<SubmissionPage> {
+  return listSubmissions('exercise', id, options)
+}
+
+export function getSubmission(id: string): Promise<Submission> {
+  return request<Submission>(`/api/submissions/${encodeURIComponent(id)}`)
+}
+
+export function clearExerciseSubmissions(id: string): Promise<void> {
+  return clearSubmissions('exercise', id)
+}
+
+function submissionsPath(targetKind: SubmissionTargetKind, id: string): string {
+  const segment = targetKind === 'puzzle' ? 'puzzles' : 'exercises'
+  return `/api/${segment}/${encodeURIComponent(id)}/submissions`
+}
+
+export function listSubmissions(
+  targetKind: SubmissionTargetKind,
+  targetId: string,
+  options: { limit?: number; offset?: number } = {},
+): Promise<SubmissionPage> {
+  const params = new URLSearchParams()
+  if (options.limit !== undefined) params.set('limit', String(options.limit))
+  if (options.offset !== undefined) params.set('offset', String(options.offset))
+
+  const query = params.toString()
+  return request<SubmissionPage>(
+    `${submissionsPath(targetKind, targetId)}${query ? `?${query}` : ''}`,
+  )
+}
+
+export function clearSubmissions(
+  targetKind: SubmissionTargetKind,
+  targetId: string,
+): Promise<void> {
+  return request<void>(submissionsPath(targetKind, targetId), { method: 'DELETE' })
+}
+
+export function listPuzzles(): Promise<PuzzleSummary[]> {
+  return request<PuzzleSummary[]>('/api/puzzles')
+}
+
+export function getPuzzle(id: string): Promise<PuzzleDetail> {
+  return request<PuzzleDetail>(`/api/puzzles/${encodeURIComponent(id)}`)
+}
+
+export function createPuzzle(input: unknown): Promise<PuzzleDetail> {
+  return request<PuzzleDetail>('/api/puzzles', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+}
+
+export function updatePuzzle(id: string, input: unknown): Promise<PuzzleDetail> {
+  return request<PuzzleDetail>(`/api/puzzles/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  })
+}
+
+export function deletePuzzle(id: string): Promise<void> {
+  return request<void>(`/api/puzzles/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+export const puzzleGuideUrl = '/api/puzzle-guide'
+
+export function runPuzzleCode(id: string, code: string): Promise<PuzzleRunResult> {
+  return request<PuzzleRunResult>(`/api/puzzles/${encodeURIComponent(id)}/run`, {
+    method: 'POST',
+    body: JSON.stringify({ code }),
+  })
+}
+
+export function createPuzzleSubmission(
+  id: string,
+  code: string,
+): Promise<PuzzleSubmitResponse> {
+  return request<PuzzleSubmitResponse>(
+    `/api/puzzles/${encodeURIComponent(id)}/submissions`,
+    { method: 'POST', body: JSON.stringify({ code }) },
+  )
 }

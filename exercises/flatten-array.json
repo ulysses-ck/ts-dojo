@@ -2,19 +2,25 @@
   "id": "flatten-array",
   "title": "Flatten an array",
   "level": "beginner",
+  "category": "data-structures",
   "tags": [
     "recursion",
     "arrays",
     "immutability"
   ],
   "summary": "Recurse with a depth limit without mutating the input.",
-  "statement": "Implement `flatten(value, depth)` to turn a nested array into a flat one.\n\n## Signature\n\n```ts\nexport function flatten(value: unknown, depth?: number): unknown[]\n```\n\n- `depth` defaults to `Infinity` (flatten every level).\n- `depth = 1` flattens a single level.\n- If `value` is not an array, throw a `TypeError` whose message includes the\n  word `array`.\n- **Do not mutate** the original array.\n\n## Examples\n\n```ts\nflatten([1, [2, [3, [4]]]]) // [1, 2, 3, 4]\nflatten([1, [2, [3]]], 1)   // [1, 2, [3]]\nflatten([1, [2, [3, [4]]]], 2) // [1, 2, 3, [4]]\n```\n",
+  "statement": "Implement `flatten(value, depth)` to turn a nested array into a flat one.\n\n## Signature\n\n```ts\nexport function flatten(value: unknown, depth?: number): unknown[]\n```\n\n- `depth` defaults to `Infinity` (flatten every level).\n- `depth = 1` flattens a single level.\n- If `value` is not an array, throw a `TypeError` whose message includes the\n  word `array`.\n- **Do not mutate** the original array.\n",
   "entry": "flatten",
   "starter": "export function flatten(value: unknown, depth: number = Infinity): unknown[] {\n  // TODO: return a new array, respecting the depth limit.\n  return Array.isArray(value) ? value : []\n}\n",
   "solution": "export function flatten(value: unknown, depth: number = Infinity): unknown[] {\n  if (!Array.isArray(value)) {\n    throw new TypeError('flatten expects an array as its first argument')\n  }\n\n  const result: unknown[] = []\n\n  for (const item of value) {\n    if (Array.isArray(item) && depth > 0) {\n      result.push(...flatten(item, depth - 1))\n    } else {\n      result.push(item)\n    }\n  }\n\n  return result\n}\n",
   "hints": [
     "Each level you go down consumes one unit of depth.",
     "When depth reaches 0, push the sub-array as-is."
+  ],
+  "examples": [
+    { "input": "flatten([1, [2, [3, [4]]]])", "output": "[1, 2, 3, 4]" },
+    { "input": "flatten([1, [2, [3]]], 1)", "output": "[1, 2, [3]]" },
+    { "input": "flatten([1, [2, [3, [4]]]], 2)", "output": "[1, 2, 3, [4]]" }
   ],
   "tests": [
     {

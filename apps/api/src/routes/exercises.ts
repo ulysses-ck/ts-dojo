@@ -1,6 +1,6 @@
-import { Elysia } from 'elysia'
+import { Elysia, t } from 'elysia'
 import { parseExercise } from '@ts-dojo/shared'
-import type { ExerciseRecord } from '@ts-dojo/shared'
+import type { ExerciseCategory, ExerciseRecord } from '@ts-dojo/shared'
 import {
   createExercise,
   deleteExercise,
@@ -18,7 +18,10 @@ import {
   idParamsSchema,
   runBodySchema,
 } from '../schemas/exercise'
+import { importExercises } from '../services/bulk-exercises'
 import { applyChallenge } from '../services/challenge'
+import { readExerciseGuide } from '../services/exercise-guide'
+import { parseExerciseUpdate } from '../services/exercise-update'
 import { validateExercise } from '../services/validate-exercise'
 
 export const exerciseRoutes = new Elysia({ prefix: '/api' })
@@ -29,6 +32,25 @@ export const exerciseRoutes = new Elysia({ prefix: '/api' })
       description: 'Returns the catalog without tests or reference solutions.',
     },
   })
+  .get(
+    '/exercise-guide',
+    async () => {
+      try {
+        return new Response(await readExerciseGuide(), {
+          headers: { 'content-type': 'text/markdown; charset=utf-8' },
+        })
+      } catch {
+        throw notFound('The exercise guide is not available.')
+      }
+    },
+    {
+      detail: {
+        tags: ['exercises'],
+        summary: 'Get the agent exercise guide',
+        description: 'Returns the canonical Markdown guide for authoring exercise JSON.',
+      },
+    },
+  )
   .get(
     '/exercises/:id',
     async ({ params, query }) => {
@@ -48,6 +70,28 @@ export const exerciseRoutes = new Elysia({ prefix: '/api' })
         summary: 'Get an exercise',
         description:
           'Returns the statement, starter code and hints. Tests stay on the server. With challenge=true the reference solution is omitted.',
+      },
+    },
+  )
+  .post(
+    '/exercises/bulk',
+    async ({ body }) =>
+      importExercises(body, {
+        hasExercise: async (id) => Boolean(await getExerciseRecord(id)),
+        validate: validateExercise,
+        create: async (exercise) =>
+          summarize(await createExercise({ ...exercise, origin: 'custom' })),
+      }),
+    {
+      // The service validates the payload shape so empty, oversized and
+      // malformed batches get a specific message instead of a generic
+      // validation error.
+      body: t.Unknown(),
+      detail: {
+        tags: ['exercises'],
+        summary: 'Create exercises in bulk',
+        description:
+          'Accepts 1–100 exercises as an array or as { "exercises": [...] }. Validates each exercise independently: valid items are created, duplicate ids are skipped, and failures are reported without rolling back the rest.',
       },
     },
   )
@@ -81,7 +125,7 @@ export const exerciseRoutes = new Elysia({ prefix: '/api' })
         throw forbidden('Seed exercises cannot be edited. Create a custom exercise instead.')
       }
 
-      const exercise = parseBody(body)
+      const exercise = parseBody(body, existing.category)
       if (exercise.id !== params.id) throw badRequest('The "id" field cannot be changed.')
       assertSupportedLanguage(exercise.language)
       await validateExercise(exercise)
@@ -143,9 +187,11 @@ export const exerciseRoutes = new Elysia({ prefix: '/api' })
     },
   )
 
-function parseBody(body: unknown) {
+function parseBody(body: unknown, defaultCategory?: ExerciseCategory) {
   try {
-    return parseExercise(body)
+    return defaultCategory
+      ? parseExerciseUpdate(body, defaultCategory)
+      : parseExercise(body)
   } catch (error) {
     throw badRequest(
       'The exercise is invalid.',
@@ -167,6 +213,7 @@ function summarize(record: ExerciseRecord) {
     id: record.id,
     title: record.title,
     level: record.level,
+    category: record.category,
     language: record.language,
     tags: record.tags,
     summary: record.summary,
@@ -178,5 +225,6 @@ function summarize(record: ExerciseRecord) {
     starter: record.starter,
     ...(record.solution === undefined ? {} : { solution: record.solution }),
     hints: record.hints,
+    examples: record.examples,
   }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import exampleExercise from '../../../examples/exercise.example.json'
+import { DEFAULT_CATEGORY, EXERCISE_CATEGORIES } from './categories'
 import { DEFAULT_LANGUAGE, parseExercise } from './parse-exercise'
 
 function baseExercise(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -10,6 +11,7 @@ function baseExercise(overrides: Record<string, unknown> = {}): Record<string, u
     entry: 'sample',
     starter: 'export function sample(): void {}',
     tests: [{ name: 'runs', args: [], expected: undefined }],
+    examples: [{ input: 'sample()', output: 'undefined' }],
     ...overrides,
   }
 }
@@ -46,10 +48,69 @@ describe('parseExercise', () => {
     expect(() => parseExercise(baseExercise({ tests: [{ name: 'empty' }] }))).toThrow(/args/)
   })
 
-  it('parses the documented example', () => {
+  it('defaults the category', () => {
+    expect(parseExercise(baseExercise()).category).toBe(DEFAULT_CATEGORY)
+  })
+
+  it('keeps an explicit category', () => {
+    expect(parseExercise(baseExercise({ category: 'math' })).category).toBe('math')
+  })
+
+  it('rejects an unknown category', () => {
+    expect(() => parseExercise(baseExercise({ category: 'cooking' }))).toThrow(/category/)
+  })
+
+  it('uses the provided fallback category', () => {
+    expect(parseExercise(baseExercise(), { defaultCategory: 'functions' }).category).toBe(
+      'functions',
+    )
+  })
+
+  it('exposes the eight categories', () => {
+    expect(EXERCISE_CATEGORIES).toHaveLength(8)
+  })
+
+  it('requires at least one example', () => {
+    expect(() => parseExercise(baseExercise({ examples: [] }))).toThrow(/examples/)
+    expect(() => parseExercise(baseExercise({ examples: undefined }))).toThrow(/examples/)
+  })
+
+  it('rejects more than ten examples', () => {
+    const examples = Array.from({ length: 11 }, (_, index) => ({
+      input: `sample(${index})`,
+      output: `${index}`,
+    }))
+    expect(() => parseExercise(baseExercise({ examples }))).toThrow(/examples/)
+  })
+
+  it('requires input and output in every example', () => {
+    expect(() => parseExercise(baseExercise({ examples: [{ input: 'x()' }] }))).toThrow(/output/)
+    expect(() => parseExercise(baseExercise({ examples: [{ output: '1' }] }))).toThrow(/input/)
+    expect(() => parseExercise(baseExercise({ examples: [{ input: ' ', output: '1' }] }))).toThrow(
+      /input/,
+    )
+    expect(() => parseExercise(baseExercise({ examples: [{ input: 'x()', output: ' ' }] }))).toThrow(
+      /output/,
+    )
+  })
+
+  it('rejects an example that is not an object', () => {
+    expect(() => parseExercise(baseExercise({ examples: ['x()'] }))).toThrow(/examples/)
+  })
+
+  it('parses examples in order', () => {
+    const examples = [
+      { input: 'sample(1)', output: '2' },
+      { input: 'sample(2)', output: '4' },
+    ]
+    expect(parseExercise(baseExercise({ examples })).examples).toEqual(examples)
+  })
+
+  it('parses the documented example with its category', () => {
     const exercise = parseExercise(exampleExercise)
     expect(exercise.id).toBe('triple')
     expect(exercise.language).toBe('typescript')
+    expect(exercise.category).toBe('math')
     expect(exercise.tests.length).toBeGreaterThan(0)
   })
 })

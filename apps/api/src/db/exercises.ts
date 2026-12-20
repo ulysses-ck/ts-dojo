@@ -1,4 +1,5 @@
 import {
+  and,
   asc,
   eq,
   sql,
@@ -12,7 +13,12 @@ import type {
 } from '@ts-dojo/shared'
 import { conflict } from '../errors'
 import { db } from './client'
-import { exercises, type ExerciseRow, type NewExerciseRow } from './schema'
+import {
+  exercises,
+  submissions,
+  type ExerciseRow,
+  type NewExerciseRow,
+} from './schema'
 
 export async function listExerciseSummaries(): Promise<ExerciseSummary[]> {
   const rows = await db
@@ -20,6 +26,7 @@ export async function listExerciseSummaries(): Promise<ExerciseSummary[]> {
       id: exercises.id,
       title: exercises.title,
       level: exercises.level,
+      category: exercises.category,
       language: exercises.language,
       tags: exercises.tags,
       summary: exercises.summary,
@@ -38,6 +45,7 @@ export async function listExerciseSummaries(): Promise<ExerciseSummary[]> {
     id: row.id,
     title: row.title,
     level: row.level,
+    category: row.category,
     language: row.language,
     tags: row.tags,
     summary: row.summary,
@@ -102,6 +110,7 @@ export async function updateExercise(record: ExerciseRecord): Promise<ExerciseRe
     .set({
       title: record.title,
       level: record.level,
+      category: record.category,
       language: record.language,
       tags: record.tags,
       summary: record.summary,
@@ -110,6 +119,7 @@ export async function updateExercise(record: ExerciseRecord): Promise<ExerciseRe
       starter: record.starter,
       solution: record.solution ?? '',
       hints: record.hints,
+      examples: record.examples,
       tests: record.tests,
       sortOrder: record.order ?? null,
       updatedAt: new Date(),
@@ -122,12 +132,23 @@ export async function updateExercise(record: ExerciseRecord): Promise<ExerciseRe
 }
 
 export async function deleteExercise(id: string): Promise<ExerciseOrigin | undefined> {
-  const [row] = await db
-    .delete(exercises)
-    .where(eq(exercises.id, id))
-    .returning({ origin: exercises.origin })
+  return db.transaction(async (tx) => {
+    await tx
+      .delete(submissions)
+      .where(
+        and(
+          eq(submissions.targetKind, 'exercise'),
+          eq(submissions.targetId, id),
+        ),
+      )
 
-  return row?.origin
+    const [row] = await tx
+      .delete(exercises)
+      .where(eq(exercises.id, id))
+      .returning({ origin: exercises.origin })
+
+    return row?.origin
+  })
 }
 
 function toInsert(record: ExerciseRecord): NewExerciseRow {
@@ -135,6 +156,7 @@ function toInsert(record: ExerciseRecord): NewExerciseRow {
     id: record.id,
     title: record.title,
     level: record.level,
+    category: record.category,
     language: record.language,
     tags: record.tags,
     summary: record.summary,
@@ -143,6 +165,7 @@ function toInsert(record: ExerciseRecord): NewExerciseRow {
     starter: record.starter,
     solution: record.solution ?? '',
     hints: record.hints,
+    examples: record.examples,
     tests: record.tests,
     sortOrder: record.order ?? null,
     origin: record.origin,
@@ -154,6 +177,7 @@ function toRecord(row: ExerciseRow): ExerciseRecord {
     id: row.id,
     title: row.title,
     level: row.level,
+    category: row.category,
     language: row.language,
     tags: row.tags,
     summary: row.summary,
@@ -162,6 +186,7 @@ function toRecord(row: ExerciseRow): ExerciseRecord {
     starter: row.starter,
     ...(row.solution ? { solution: row.solution } : {}),
     hints: row.hints,
+    examples: row.examples ?? [],
     tests: row.tests,
     ...(row.sortOrder === null ? {} : { order: row.sortOrder }),
     origin: row.origin,
@@ -173,6 +198,7 @@ function toDetail(record: ExerciseRecord): ExerciseDetail {
     id: record.id,
     title: record.title,
     level: record.level,
+    category: record.category,
     language: record.language,
     tags: record.tags,
     summary: record.summary,
@@ -184,5 +210,6 @@ function toDetail(record: ExerciseRecord): ExerciseDetail {
     starter: record.starter,
     ...(record.solution === undefined ? {} : { solution: record.solution }),
     hints: record.hints,
+    examples: record.examples,
   }
 }

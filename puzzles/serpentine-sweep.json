@@ -1,0 +1,126 @@
+{
+  "id": "serpentine-sweep",
+  "title": "Serpentine sweep",
+  "level": "advanced",
+  "language": "typescript",
+  "tags": [
+    "walls",
+    "objects",
+    "routing"
+  ],
+  "summary": "Snake through three walled rows and collect four gems.",
+  "statement": "Three walls turn the grid into a serpentine corridor. Sweep east, then south, then west, and repeat until you can drop into the exit. Collect every gem; blocked moves fail the run.",
+  "starter": "export function main() {\n  // Your program here.\n}\n",
+  "solution": "export function main() {\n  for (let step = 0; step < 4; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnRight()\n  for (let step = 0; step < 2; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnRight()\n  for (let step = 0; step < 4; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnLeft()\n  for (let step = 0; step < 2; step += 1) move()\n  turnLeft()\n  for (let step = 0; step < 4; step += 1) {\n    move()\n    if (objectHere()) collect()\n  }\n  turnRight()\n  for (let step = 0; step < 2; step += 1) move()\n}\n",
+  "hints": [
+    "The corridor alternates: right turns at the east end, left turns at the west end."
+  ],
+  "actions": [
+    "move",
+    "turnLeft",
+    "turnRight",
+    "collect"
+  ],
+  "sensors": [
+    "objectHere",
+    "atGoal"
+  ],
+  "stepLimit": 45,
+  "rules": {
+    "failOnCollision": true
+  },
+  "world": {
+    "width": 9,
+    "height": 7,
+    "start": {
+      "x": 0,
+      "y": 0,
+      "direction": "east"
+    },
+    "goal": {
+      "x": 4,
+      "y": 6
+    },
+    "walls": [
+      {
+        "x": 0,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 1
+      },
+      {
+        "x": 2,
+        "y": 1
+      },
+      {
+        "x": 3,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 3
+      },
+      {
+        "x": 2,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 4,
+        "y": 3
+      },
+      {
+        "x": 0,
+        "y": 5
+      },
+      {
+        "x": 1,
+        "y": 5
+      },
+      {
+        "x": 2,
+        "y": 5
+      },
+      {
+        "x": 3,
+        "y": 5
+      }
+    ],
+    "obstacles": [],
+    "objects": [
+      {
+        "id": "gem-1",
+        "label": "gem 1",
+        "x": 2,
+        "y": 0,
+        "required": true
+      },
+      {
+        "id": "gem-2",
+        "label": "gem 2",
+        "x": 4,
+        "y": 1,
+        "required": true
+      },
+      {
+        "id": "gem-3",
+        "label": "gem 3",
+        "x": 2,
+        "y": 2,
+        "required": true
+      },
+      {
+        "id": "gem-4",
+        "label": "gem 4",
+        "x": 2,
+        "y": 4,
+        "required": true
+      }
+    ]
+  }
+}
