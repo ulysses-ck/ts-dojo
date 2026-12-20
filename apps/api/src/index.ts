@@ -23,7 +23,7 @@ app.listen({ port: config.port, hostname: config.host }, (listening) => {
   stopServer = () => listening.stop()
 })
 
-console.log(`ts.dojo API listening on http://${config.host}:${config.port}`)
+console.log(`codojo API listening on http://${config.host}:${config.port}`)
 console.log(`OpenAPI documentation: http://${config.host}:${config.port}/openapi`)
 
 let shuttingDown = false

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
-import type { PuzzleRuntime } from '@ts-dojo/shared'
+import type { PuzzleRuntime } from '@codojo/shared'
 import { transpileTypeScript } from '../runner/transpile'
 import { PUZZLE_RESULT_MARKER } from './engine'
 import { buildPuzzleProgram } from './program'
@@ -57,6 +57,6 @@ describe('buildPuzzleProgram', () => {
 
   it('does not require the shared package at runtime', () => {
     const program = buildPuzzleProgram({ runtime, code: '' })
-    expect(program).not.toContain('require("@ts-dojo/shared")')
+    expect(program).not.toContain('require("@codojo/shared")')
   })
 })

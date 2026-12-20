@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import type { PuzzleSummary } from '@ts-dojo/shared'
+import type { PuzzleSummary } from '@codojo/shared'
 import { useI18n } from '../../i18n'
 import styles from './PuzzleSidebar.module.css'
 

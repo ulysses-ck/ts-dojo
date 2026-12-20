@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useNavigate, useRouter } from '@tanstack/react-router'
-import type { BulkExerciseResult } from '@ts-dojo/shared'
+import type { BulkExerciseResult } from '@codojo/shared'
 import exampleExercise from '../../../../examples/exercise.example.json'
 import { useI18n } from '../i18n'
 import { ApiRequestError, bulkCreateExercises, createExercise } from '../lib/api'

@@ -1,14 +1,17 @@
-# ts.dojo
+# codojo
 
-A local, full-stack TypeScript dojo. Read a short exercise, solve it in a real
+A full-stack TypeScript dojo. Read a short exercise, solve it in a real
 editor, and run its tests on a self-hosted execution service. A separate puzzle
 section adds deterministic robot programming on a Canvas board.
 
 ![Exercise workspace](docs/screenshot.png)
 
-> Local only: one user, no accounts, no cloud. The API binds to `127.0.0.1` and
-> Docker publishes its ports on loopback as well. Do not expose this stack to a
-> network you do not control.
+> Local-first: the API binds to `127.0.0.1` and Docker publishes its ports on
+> loopback as well. Remote play goes through a Cloudflare Tunnel to the API;
+> authoring writes (create, update, delete, clear history) are rejected for
+> tunnel traffic, while reads, runs and submissions stay public. There are no
+> accounts yet, so anyone with the tunnel URL can run code and add submission
+> history.
 
 ## What it does
 
@@ -33,7 +36,7 @@ section adds deterministic robot programming on a Canvas board.
 - **Local progress**: drafts, solved flags and the panel choice live in
   `localStorage`; submissions live in PostgreSQL.
 - **OpenAPI docs**: the API publishes a live document at `/openapi`.
-- **Typed end to end**: shared contracts in `@ts-dojo/shared`, Drizzle-inferred
+- **Typed end to end**: shared contracts in `@codojo/shared`, Drizzle-inferred
   table types, and Elysia request schemas that generate OpenAPI.
 - **English only**: every UI string goes through a typed message catalog.
 
@@ -47,7 +50,7 @@ section adds deterministic robot programming on a Canvas board.
 | API docs | `@elysiajs/openapi` |
 | Database | PostgreSQL 17 via Drizzle ORM |
 | Execution | Piston, Node 20.11.1 runtime |
-| Shared contracts | `packages/shared` (`@ts-dojo/shared`) |
+| Shared contracts | `packages/shared` (`@codojo/shared`) |
 | Tests | Vitest |
 
 ## Project structure
@@ -129,7 +132,21 @@ pnpm build   # builds apps/web/dist
 pnpm start   # API serves the SPA with an index.html fallback
 ```
 
-Then open the API URL (`http://127.0.0.1:3001` by default).
+Then open the API URL (`http://127.0.0.1:5000` by default).
+
+### Remote play (Vercel + Cloudflare Tunnel)
+
+- The web SPA deploys to Vercel from the repository root using `vercel.json`
+  (builds `apps/web/dist` with an SPA fallback). Set `VITE_API_URL` in the
+  Vercel project to the public API origin; leave it unset locally to keep the
+  Vite same-origin proxy.
+- Expose only the loopback API through a named Cloudflare Tunnel whose ingress
+  points at `http://127.0.0.1:5000`. Never tunnel PostgreSQL or Piston.
+- The API answers CORS preflights and adds `Access-Control-Allow-Origin: *` to
+  responses, errors included.
+- Through the tunnel, catalog mutations and history clears return `403`; local
+  requests keep full authoring access. Learner routes (`GET`, run and submit)
+  work remotely.
 
 ## Commands
 
@@ -158,8 +175,8 @@ Then open the API URL (`http://127.0.0.1:3001` by default).
    case. The tests themselves are never sent to the client.
 
 Piston provides isolation and resource limits; the harness provides the exercise
-runner. Neither is a security boundary for hostile code, which is why the stack
-is local-only.
+runner. Neither is a security boundary for hostile code, so only share the API
+with people you trust.
 
 **Run tests** stops after step 6. **Submit solution** performs the same work and
 then persists an immutable submission through
@@ -285,7 +302,9 @@ canonical guide is
    line diff helper;
 6. the puzzle parser, engine and replay (actions, sensors, step limit, collision
    rule, trace frames and check order), every seed puzzle's reference and
-   starter, the puzzle HTTP routes and the docs/guide test.
+   starter, the puzzle HTTP routes and the docs/guide test;
+7. CORS headers on normal and error responses, plus the tunnel admin guard that
+   blocks authoring writes from remote requests while allowing learner routes.
 
 The database and Piston integration are exercised by the manual flow above.
 

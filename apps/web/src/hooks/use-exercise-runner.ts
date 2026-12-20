@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from '@tanstack/react-router'
-import type { ExerciseDetail, RunResult, Submission } from '@ts-dojo/shared'
+import type { ExerciseDetail, RunResult, Submission } from '@codojo/shared'
 import { createExerciseSubmission, runExerciseCode } from '../lib/api'
 import { markSolved } from '../lib/progress'
 

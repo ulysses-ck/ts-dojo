@@ -3,7 +3,7 @@ import type {
   PuzzleAction,
   PuzzleRuntime,
   PuzzleTraceStep,
-} from '@ts-dojo/shared'
+} from '@codojo/shared'
 
 export interface PuzzleFrame {
   /** Position in the frame list: 0 is the world start, N is after trace step N-1. */

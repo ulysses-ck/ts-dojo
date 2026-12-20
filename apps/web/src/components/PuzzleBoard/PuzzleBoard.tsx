@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import type { PuzzleRuntime, PuzzleTraceStep } from '@ts-dojo/shared'
+import type { PuzzleRuntime, PuzzleTraceStep } from '@codojo/shared'
 import { useI18n } from '../../i18n'
 import { buildFrames, type PuzzleFrame } from './replay'
 import { usePuzzleReplay, type ReplaySpeed } from './use-puzzle-replay'

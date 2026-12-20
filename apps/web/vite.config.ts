@@ -7,9 +7,10 @@ const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url))
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, repositoryRoot, '')
-  const apiPort = env.PORT || '3001'
+  const apiPort = env.PORT || '5000'
 
   return {
+    envDir: repositoryRoot,
     plugins: [
       tanstackRouter({
         target: 'react',

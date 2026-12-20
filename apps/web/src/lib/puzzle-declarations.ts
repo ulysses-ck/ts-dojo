@@ -1,4 +1,4 @@
-import type { Puzzle, PuzzleAction, PuzzleSensor } from '@ts-dojo/shared'
+import type { Puzzle, PuzzleAction, PuzzleSensor } from '@codojo/shared'
 
 /** Command signatures shown in the statement and mirrored in the editor. */
 export const PUZZLE_ACTION_SIGNATURES: Record<PuzzleAction, string> = {

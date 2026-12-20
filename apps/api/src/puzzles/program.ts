@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs'
-import type { PuzzleRuntime } from '@ts-dojo/shared'
+import type { PuzzleRuntime } from '@codojo/shared'
 import { transpileTypeScript } from '../runner/transpile'
 
 /**
  * The engine source is read once and transpiled for the sandbox. It is never
  * imported at runtime by the sandbox, so the embedded copy must stay free of
- * `@ts-dojo/shared` and Node imports.
+ * `@codojo/shared` and Node imports.
  */
 const ENGINE_SOURCE = readFileSync(new URL('./engine.ts', import.meta.url), 'utf8')
 const ENGINE_TRANSPILED = transpileTypeScript(ENGINE_SOURCE)

@@ -3,7 +3,7 @@ import type {
   CaseResult,
   RunResult,
   SubmissionMetrics,
-} from '@ts-dojo/shared'
+} from '@codojo/shared'
 import { typescriptMetricsProvider } from '../metrics/typescript'
 import {
   analyzeSubmission,

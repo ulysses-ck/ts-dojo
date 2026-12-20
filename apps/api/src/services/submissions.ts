@@ -3,7 +3,7 @@ import type {
   SubmissionMetrics,
   SubmissionStatus,
   SubmissionTargetKind,
-} from '@ts-dojo/shared'
+} from '@codojo/shared'
 import type { NewSubmission } from '../db/submissions'
 import { getMetricsProvider } from '../metrics/registry'
 import { applyChallenge } from './challenge'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ExerciseDetail, ExerciseSummary } from '@ts-dojo/shared'
+import type { ExerciseDetail, ExerciseSummary } from '@codojo/shared'
 import { useChallengeMode } from '../../hooks/use-challenge-mode'
 import { useDraft } from '../../hooks/use-draft'
 import { useExerciseRunner } from '../../hooks/use-exercise-runner'

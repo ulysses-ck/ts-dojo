@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import type { ExerciseSummary } from '@ts-dojo/shared'
+import type { ExerciseSummary } from '@codojo/shared'
 import { useI18n } from '../../i18n'
 import { LevelBadge } from '../ui/LevelBadge/LevelBadge'
 import { SolvedBadge } from '../ui/SolvedBadge/SolvedBadge'

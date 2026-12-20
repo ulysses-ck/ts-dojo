@@ -1,6 +1,6 @@
 import { Elysia, t } from 'elysia'
-import { parseExercise } from '@ts-dojo/shared'
-import type { ExerciseCategory, ExerciseRecord } from '@ts-dojo/shared'
+import { parseExercise } from '@codojo/shared'
+import type { ExerciseCategory, ExerciseRecord } from '@codojo/shared'
 import {
   createExercise,
   deleteExercise,

@@ -1,4 +1,4 @@
-import type { Puzzle, PuzzleRunResult } from '@ts-dojo/shared'
+import type { Puzzle, PuzzleRunResult } from '@codojo/shared'
 import { badRequest } from '../errors'
 import { runPuzzle } from './run-puzzle'
 

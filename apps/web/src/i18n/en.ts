@@ -1,5 +1,5 @@
 export const en = {
-  brand: 'ts.dojo',
+  brand: 'codojo',
   nav: {
     exercises: 'Exercises',
     puzzles: 'Puzzles',

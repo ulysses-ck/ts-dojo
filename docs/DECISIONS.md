@@ -1,4 +1,4 @@
-# Decisions — ts.dojo
+# Decisions — codojo
 
 Architecture decisions in lightweight ADR form. Each entry states the context,
 the choice, its consequences and the alternatives considered. Superseded entries
@@ -274,7 +274,7 @@ API and web app have different runtimes, dependencies and build outputs.
 - `apps/web` — React, Vite, Monaco, router, i18n.
 - `apps/api` — Elysia, Drizzle, Piston client, harness.
 - `packages/shared` — domain types and the exercise parser, imported as
-  `@ts-dojo/shared`.
+  `@codojo/shared`.
 
 **Consequences.**
 
@@ -306,7 +306,7 @@ separate Fastify rewrite and migrate directly to the final stack.
 - Request bodies are validated by Elysia and documented at `/openapi` and
   `/openapi/json`.
 - Drizzle infers row types from the single `exercises` table definition.
-- Domain contracts remain in `@ts-dojo/shared`; the web client is typed from
+- Domain contracts remain in `@codojo/shared`; the web client is typed from
   those interfaces rather than a generated SDK.
 - The Node adapter does not expose the listening server on `app.server`, so the
   API keeps the handle from the `listen` callback to shut down cleanly.
@@ -319,7 +319,7 @@ generation); Prisma (heavier runtime and code generation for one table).
 
 ## ADR-016 — Local-only security posture
 
-**Status:** accepted · 2026-12-01
+**Status:** accepted · 2026-12-01 (amended by ADR-018 for remote play)
 
 **Context.** The stack executes arbitrary code and has no accounts. It is a
 personal practice tool.
@@ -375,3 +375,35 @@ flag in PostgreSQL (adds a migration and a write path for a local preference);
 hiding the statement or hints too (they are part of the problem, not the tests);
 a separate hidden-test suite (much larger change, not needed for a single-user
 dojo).
+
+## ADR-018 — Remote play through a Cloudflare Tunnel with local-only authoring
+
+**Status:** accepted · 2026-12-20 (amends ADR-016)
+
+**Context.** Friends should be able to use codojo from their browsers while the
+backend keeps running on the owner's PC, without cloud hosting costs. The stack
+has no accounts and PostgreSQL/Piston must never be exposed directly.
+
+**Decision.** Deploy the web SPA as static files on Vercel and point it at the
+public API origin through `VITE_API_URL`. Expose the loopback API only through a
+named Cloudflare Tunnel. Allow browser calls with permissive CORS (`*`, no
+credentials). Requests that arrive through Cloudflare may read, run and submit,
+but authoring writes (exercise/puzzle create, update, delete, bulk import and
+history clear) return `403`; loopback requests keep full authoring access. The
+API and Docker ports stay bound to loopback.
+
+**Consequences.**
+
+- The web app works remotely while the PC is on; it shows an API-unreachable
+  error otherwise.
+- The tunnel URL is unauthenticated for reads and code execution. CORS is not
+  access control, and anyone with the URL can run code and add submission
+  history. The authoring guard only protects the catalog.
+- Submissions are global, with no per-user privacy or isolation yet; accounts
+  and multiplayer will revisit this.
+- The browser build's API base URL is a build-time variable, so local dev keeps
+  using the Vite same-origin proxy.
+
+**Alternatives.** Cloudflare Access or a login wall (no account system yet);
+public port-forwarding (exposes more services and the home IP); hosting the API
+in the cloud now (cost; deferred until budget exists).

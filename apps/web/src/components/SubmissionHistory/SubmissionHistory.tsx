@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { CaseResult, Submission } from '@ts-dojo/shared'
+import type { CaseResult, Submission } from '@codojo/shared'
 import type { ExerciseSubmissionsState } from '../../hooks/use-exercise-submissions'
 import { useI18n } from '../../i18n'
 import { diffLines } from '../../lib/diff'

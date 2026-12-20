@@ -1,11 +1,12 @@
-# Spec — ts.dojo
+# Spec — codojo
 
 ## 1. Purpose
 
-Give a learner a single local place to practise TypeScript: read a short
-exercise, write a solution in a real editor, and run the exercise's tests on a
-self-hosted execution service. Exercises must be easy to author and ingest by
-both humans and agents.
+Give a learner a place to practise TypeScript: read a short exercise, write a
+solution in a real editor, and run the exercise's tests on a self-hosted
+execution service. Exercises must be easy to author and ingest by both humans
+and agents. The local API can be shared with friends through a tunnel and a
+separately deployed web build.
 
 ## 2. Goals
 
@@ -20,11 +21,13 @@ both humans and agents.
 7. Typed contracts shared by the web app and the API, plus generated OpenAPI
    documentation.
 8. Dependencies isolated per app in a pnpm workspace.
+9. Remote play: a static web deploy reaches the local API through a Cloudflare
+   Tunnel, with learner routes public and authoring writes local-only.
 
 ## 3. Non-goals
 
 - Accounts, permissions, cloud sync or leaderboards.
-- Exposing the stack to a network.
+- Exposing PostgreSQL, Piston or authoring endpoints directly to the internet.
 - Multi-file submissions, npm dependencies or imports inside solutions.
 - A language picker in the UI (the runner contract is language-agnostic; only
   TypeScript ships today).
@@ -43,10 +46,17 @@ apps/api (Elysia on Node)
 packages/shared: domain types + exercise parser
 ```
 
-- Web and API are separate pnpm packages. They share only `@ts-dojo/shared`.
+- Web and API are separate pnpm packages. They share only `@codojo/shared`.
 - In development, Vite serves the SPA and proxies `/api` and `/openapi` to the
   API port from the root `.env`.
-- In production, the API serves `apps/web/dist` with an SPA fallback.
+- In production, the API serves `apps/web/dist` with an SPA fallback. The web
+  build can instead target a remote API with `VITE_API_URL` (for example, a
+  Vercel static deploy calling the local API through a Cloudflare Tunnel).
+- The API answers CORS requests (`Access-Control-Allow-Origin: *`, no
+  credentials) so a separately hosted web origin can call it.
+- Requests that arrive through Cloudflare may read, run and submit, but
+  authoring writes (create, update, delete, bulk import, history clear) return
+  `403`; loopback requests keep full access.
 - PostgreSQL is the source of truth for exercise content. The API is stateless
   apart from its database connection.
 
@@ -448,7 +458,7 @@ it, so older clients cannot reset it accidentally.
   codes (`400`, `403`, `404`, `409`, `502`).
 - Elysia request schemas (TypeBox) generate the OpenAPI request bodies. There is
   no generated API client; the web app imports its types from
-  `@ts-dojo/shared`.
+  `@codojo/shared`.
 
 ### 7.7 Submissions and history
 
@@ -662,10 +672,17 @@ loop that never calls an action times out.
 
 ## 8. Operational constraints
 
-- The API binds to `HOST` (`127.0.0.1` by default). Docker publishes PostgreSQL
-  and Piston on loopback too.
-- There is no authentication because the stack is single-user and local.
-- Piston runs privileged and is required for cgroup v2; do not expose it.
+- The API binds to `HOST` (`127.0.0.1` by default) on port `5000` by default.
+  Docker publishes PostgreSQL and Piston on loopback too.
+- Remote browser access goes only through a Cloudflare Tunnel to the loopback
+  API. The web build points to it with `VITE_API_URL` (for example
+  `https://api.example.com`). Never tunnel PostgreSQL or Piston.
+- There are no accounts. Through the tunnel, reads, runs and submissions are
+  public; authoring writes return `403`. CORS is not access control: anyone with
+  the tunnel URL and a client can run code, read submissions and add history.
+  Share the URL only with trusted people until accounts and rate limits exist.
+- Piston runs privileged and is required for cgroup v2; only the API reaches it.
+  Its sandbox is not a hard security boundary for hostile code.
 - `.env` is untracked. Commit only `.env.example` with placeholder defaults.
 
 ## 9. Quality gates

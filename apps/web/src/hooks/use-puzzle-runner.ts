@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { PuzzleDetail, PuzzleRunResult, PuzzleSubmitResponse } from '@ts-dojo/shared'
+import type { PuzzleDetail, PuzzleRunResult, PuzzleSubmitResponse } from '@codojo/shared'
 import { createPuzzleSubmission, runPuzzleCode } from '../lib/api'
 import { markPuzzleSolved } from '../lib/puzzle-progress'
 

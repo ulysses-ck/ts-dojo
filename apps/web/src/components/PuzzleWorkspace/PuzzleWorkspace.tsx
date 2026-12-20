@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { PuzzleDetail, PuzzleSummary } from '@ts-dojo/shared'
+import type { PuzzleDetail, PuzzleSummary } from '@codojo/shared'
 import { usePuzzleDraft } from '../../hooks/use-puzzle-draft'
 import { usePuzzleRunner } from '../../hooks/use-puzzle-runner'
 import { useSidebarCollapsed } from '../../hooks/use-sidebar-collapsed'

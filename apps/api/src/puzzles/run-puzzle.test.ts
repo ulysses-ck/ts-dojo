@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { PuzzleRuntime } from '@ts-dojo/shared'
+import type { PuzzleRuntime } from '@codojo/shared'
 import { PistonError } from '../runner/piston'
 import { PUZZLE_RESULT_MARKER } from './engine'
 

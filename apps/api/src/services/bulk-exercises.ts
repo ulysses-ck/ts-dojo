@@ -1,5 +1,5 @@
-import { parseExercise } from '@ts-dojo/shared'
-import type { BulkExerciseResult, Exercise, ExerciseSummary } from '@ts-dojo/shared'
+import { parseExercise } from '@codojo/shared'
+import type { BulkExerciseResult, Exercise, ExerciseSummary } from '@codojo/shared'
 import { ApiError, badRequest } from '../errors'
 import { SUPPORTED_LANGUAGES } from '../runner/languages'
 

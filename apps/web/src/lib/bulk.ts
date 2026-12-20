@@ -1,4 +1,4 @@
-import type { BulkExerciseResult } from '@ts-dojo/shared'
+import type { BulkExerciseResult } from '@codojo/shared'
 
 export type BulkPayloadResult =
   | { ok: true; exercises: unknown[] }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { CaseResult, RunResult } from '@ts-dojo/shared'
+import type { CaseResult, RunResult } from '@codojo/shared'
 import { applyChallenge } from './challenge'
 
 function okResult(cases: CaseResult[]): RunResult {

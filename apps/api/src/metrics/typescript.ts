@@ -1,5 +1,5 @@
 import ts from 'typescript'
-import type { MetricLevel, SubmissionMetrics } from '@ts-dojo/shared'
+import type { MetricLevel, SubmissionMetrics } from '@codojo/shared'
 import { estimateBigO } from './big-o'
 import type { MetricsProvider } from './types'
 

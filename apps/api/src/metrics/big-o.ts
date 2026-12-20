@@ -1,5 +1,5 @@
 import ts from 'typescript'
-import type { ComplexityClass } from '@ts-dojo/shared'
+import type { ComplexityClass } from '@codojo/shared'
 
 export interface BigOEstimate {
   time: ComplexityClass

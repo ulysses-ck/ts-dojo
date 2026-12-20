@@ -6,6 +6,7 @@ import { node } from '@elysiajs/node'
 import { openapi } from '@elysiajs/openapi'
 import { Elysia } from 'elysia'
 import { config } from './config'
+import { corsPlugin } from './cors'
 import { ApiError } from './errors'
 import { UnsupportedLanguageError } from './runner/languages'
 import { PistonError } from './runner/piston'
@@ -13,6 +14,7 @@ import { exerciseRoutes } from './routes/exercises'
 import { healthRoutes } from './routes/health'
 import { puzzleRoutes } from './routes/puzzles'
 import { submissionRoutes } from './routes/submissions'
+import { tunnelGuard } from './tunnel-guard'
 
 const DIST_DIRECTORY = fileURLToPath(new URL('../../web/dist', import.meta.url))
 
@@ -31,15 +33,17 @@ const MIME_TYPES: Record<string, string> = {
 
 export function createApp() {
   const app = new Elysia({ adapter: node() })
+    .use(corsPlugin)
+    .use(tunnelGuard)
     .use(
       openapi({
         path: '/openapi',
         documentation: {
           info: {
-            title: 'ts.dojo API',
+            title: 'codojo API',
             version: '0.2.0',
             description:
-              'Local exercise catalog, ingestion gate and code runner backed by PostgreSQL and Piston.',
+              'Exercise catalog, ingestion gate and code runner backed by PostgreSQL and Piston.',
           },
         },
       }),

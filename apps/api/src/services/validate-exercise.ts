@@ -1,4 +1,4 @@
-import type { Exercise, RunResult } from '@ts-dojo/shared'
+import type { Exercise, RunResult } from '@codojo/shared'
 import { badRequest } from '../errors'
 import { runExercise } from '../runner/run-exercise'
 

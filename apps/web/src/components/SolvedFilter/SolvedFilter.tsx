@@ -1,4 +1,4 @@
-import type { ExerciseSummary } from '@ts-dojo/shared'
+import type { ExerciseSummary } from '@codojo/shared'
 import { useI18n } from '../../i18n'
 import type { SolvedFilter } from '../../lib/catalog'
 import styles from './SolvedFilter.module.css'

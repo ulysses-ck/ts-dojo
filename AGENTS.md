@@ -5,7 +5,7 @@ actionable.
 
 ## What this project is
 
-`ts.dojo` is a local, full-stack TypeScript practice app:
+`codojo` is a full-stack TypeScript practice app:
 
 - `apps/web` — React 19 + Vite + TanStack Router SPA, Monaco editor.
 - `apps/api` — Elysia on Node, Drizzle ORM, PostgreSQL, Piston runner.
@@ -57,13 +57,16 @@ its starter fails.
   API on Piston. The browser only sends source text.
 - **Dependencies do not cross the apps.** `apps/web` must not import API or Node
   modules; `apps/api` must not import web modules. Share contracts through
-  `@ts-dojo/shared` only.
+  `@codojo/shared` only.
 - **No environment details in the repo.** No machine paths, usernames, hostnames,
   editor settings or secrets in code, docs or commit messages. Use `.env`.
 - **`routeTree.gen.ts` is generated** by the TanStack Router plugin. Never
   hand-edit it; run the dev server or build to regenerate it.
-- **Local only.** The API and Docker ports bind to `127.0.0.1`. Do not add
-  authentication bypasses or public bindings.
+- **Local by default; remote through a tunnel.** The API and Docker ports bind
+  to `127.0.0.1`. The web build may reach the API through `VITE_API_URL` and a
+  Cloudflare Tunnel. Authoring writes stay local-only: extend
+  `PUBLIC_WRITE_PATHS` in `apps/api/src/tunnel-guard.ts` only for new
+  learner-facing write routes.
 
 ## Where things live
 

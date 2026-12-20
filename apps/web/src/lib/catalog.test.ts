@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ExerciseSummary } from '@ts-dojo/shared'
+import type { ExerciseSummary } from '@codojo/shared'
 import { filterExercises } from './catalog'
 
 function summary(id: string, category: ExerciseSummary['category']): ExerciseSummary {

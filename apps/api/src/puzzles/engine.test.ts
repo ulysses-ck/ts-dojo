@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { PuzzleRuntime } from '@ts-dojo/shared'
+import type { PuzzleRuntime } from '@codojo/shared'
 import { transpileTypeScript } from '../runner/transpile'
 import { replayPuzzle, runPuzzleProgram } from './engine'
 

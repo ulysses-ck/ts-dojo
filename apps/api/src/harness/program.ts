@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import type { TestCase } from '@ts-dojo/shared'
+import type { TestCase } from '@codojo/shared'
 
 /**
  * Runtime prepended to every submission. It is plain CommonJS/JavaScript

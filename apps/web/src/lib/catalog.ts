@@ -1,4 +1,4 @@
-import type { ExerciseCategory, ExerciseSummary } from '@ts-dojo/shared'
+import type { ExerciseCategory, ExerciseSummary } from '@codojo/shared'
 
 export type SolvedFilter = 'all' | 'unsolved' | 'solved'
 

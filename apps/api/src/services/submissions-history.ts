@@ -1,4 +1,4 @@
-import type { SubmissionPage, SubmissionTargetKind } from '@ts-dojo/shared'
+import type { SubmissionPage, SubmissionTargetKind } from '@codojo/shared'
 import {
   countSubmissions,
   deleteSubmissionsForTarget,

@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
-import type { PuzzleSummary } from '@ts-dojo/shared'
+import type { PuzzleSummary } from '@codojo/shared'
 import { PuzzleCard } from '../../components/PuzzleCard/PuzzleCard'
 import { buttonClassName } from '../../components/ui/Button/Button'
 import { Eyebrow } from '../../components/ui/Eyebrow/Eyebrow'

@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { parseExercise } from '@ts-dojo/shared'
+import { parseExercise } from '@codojo/shared'
 
 const EXERCISES_DIRECTORY = fileURLToPath(new URL('../../../exercises/', import.meta.url))
 

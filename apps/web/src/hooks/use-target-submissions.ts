@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Submission, SubmissionSummary, SubmissionTargetKind } from '@ts-dojo/shared'
+import type { Submission, SubmissionSummary, SubmissionTargetKind } from '@codojo/shared'
 import {
   ApiRequestError,
   clearSubmissions,

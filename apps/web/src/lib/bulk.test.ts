@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { BulkExerciseResult, ExerciseSummary } from '@ts-dojo/shared'
+import type { BulkExerciseResult, ExerciseSummary } from '@codojo/shared'
 import { chunkItems, mergeBulkResults, parseBulkPayload, runBulkImport } from './bulk'
 
 describe('parseBulkPayload', () => {

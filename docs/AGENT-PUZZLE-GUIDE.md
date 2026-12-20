@@ -1,6 +1,6 @@
 # Robot puzzle authoring guide
 
-This is the canonical guide for generating robot puzzle JSON for ts.dojo. A
+This is the canonical guide for generating robot puzzle JSON for codojo. A
 puzzle is a deterministic, turn-based grid world: the learner writes a
 TypeScript `main()` that calls the puzzle's actions and sensors, the server runs
 it and replays the resulting action log, and the browser animates the trace on a

@@ -4,7 +4,7 @@ import type {
   RunResult,
   Submission,
   SubmissionSummary,
-} from '@ts-dojo/shared'
+} from '@codojo/shared'
 import { PistonError } from '../runner/piston'
 
 const mocks = vi.hoisted(() => ({

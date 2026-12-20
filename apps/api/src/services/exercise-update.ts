@@ -1,5 +1,5 @@
-import { parseExercise } from '@ts-dojo/shared'
-import type { Exercise, ExerciseCategory } from '@ts-dojo/shared'
+import { parseExercise } from '@codojo/shared'
+import type { Exercise, ExerciseCategory } from '@codojo/shared'
 
 /** Parses an update, keeping the stored category when the payload omits it. */
 export function parseExerciseUpdate(

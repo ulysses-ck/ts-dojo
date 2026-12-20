@@ -1,5 +1,5 @@
 import { Elysia } from 'elysia'
-import type { HealthResponse } from '@ts-dojo/shared'
+import type { HealthResponse } from '@codojo/shared'
 import { config } from '../config'
 import { pingDatabase } from '../db/client'
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { PuzzleRuntime, PuzzleTraceStep } from '@ts-dojo/shared'
+import type { PuzzleRuntime, PuzzleTraceStep } from '@codojo/shared'
 import { buildFrames, type PuzzleFrame } from './replay'
 
 const STEP_MS = 220

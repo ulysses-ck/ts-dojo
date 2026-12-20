@@ -1,5 +1,5 @@
 {
-  "name": "@ts-dojo/web",
+  "name": "@codojo/web",
   "private": true,
   "version": "0.2.0",
   "type": "module",
@@ -12,7 +12,7 @@
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "@tanstack/react-router": "^1.170.46",
-    "@ts-dojo/shared": "workspace:*",
+    "@codojo/shared": "workspace:*",
     "dompurify": "^3.5.0",
     "marked": "^18.3.0",
     "monaco-editor": "^0.58.0",

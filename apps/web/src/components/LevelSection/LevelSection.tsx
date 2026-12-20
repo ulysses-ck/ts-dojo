@@ -1,4 +1,4 @@
-import type { ExerciseSummary, Level } from '@ts-dojo/shared'
+import type { ExerciseSummary, Level } from '@codojo/shared'
 import { useI18n } from '../../i18n'
 import { ExerciseCard } from '../ExerciseCard/ExerciseCard'
 import styles from './LevelSection.module.css'

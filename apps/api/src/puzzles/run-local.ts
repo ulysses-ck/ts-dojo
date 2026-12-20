@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import type { PuzzleAction, PuzzleRunResult, PuzzleRuntime } from '@ts-dojo/shared'
+import type { PuzzleAction, PuzzleRunResult, PuzzleRuntime } from '@codojo/shared'
 import { transpileTypeScript } from '../runner/transpile'
 import { PUZZLE_RESULT_MARKER, replayPuzzle } from './engine'
 import type { PuzzleProgramResult } from './engine'

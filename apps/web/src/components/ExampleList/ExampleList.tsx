@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import type { ExerciseExample } from '@ts-dojo/shared'
+import type { ExerciseExample } from '@codojo/shared'
 import { useI18n } from '../../i18n'
 import styles from './ExampleList.module.css'
 

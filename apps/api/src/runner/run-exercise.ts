@@ -1,4 +1,4 @@
-import type { CaseResult, RunResult, TestCase } from '@ts-dojo/shared'
+import type { CaseResult, RunResult, TestCase } from '@codojo/shared'
 import { buildProgram, RESULT_MARKER } from '../harness/program'
 import { getLanguageRunner } from './languages'
 import {

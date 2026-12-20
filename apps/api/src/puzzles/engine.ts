@@ -4,12 +4,12 @@ import type {
   PuzzleAction,
   PuzzleRuntime,
   PuzzleTraceStep,
-} from '@ts-dojo/shared'
+} from '@codojo/shared'
 
 /**
  * The deterministic puzzle engine. It is imported by the API for replay and is
  * also read, transpiled and embedded in the sandbox program by `program.ts`.
- * Keep it free of runtime imports: the sandbox cannot resolve `@ts-dojo/shared`
+ * Keep it free of runtime imports: the sandbox cannot resolve `@codojo/shared`
  * or Node modules.
  */
 

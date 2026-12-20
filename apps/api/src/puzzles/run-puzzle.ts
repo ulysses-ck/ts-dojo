@@ -2,7 +2,7 @@ import type {
   PuzzleAction,
   PuzzleRunResult,
   PuzzleRuntime,
-} from '@ts-dojo/shared'
+} from '@codojo/shared'
 import { getLanguageRunner } from '../runner/languages'
 import {
   EXECUTION_TIMEOUT_MESSAGE,

@@ -1,4 +1,4 @@
-import type { SubmissionMetrics } from '@ts-dojo/shared'
+import type { SubmissionMetrics } from '@codojo/shared'
 
 /**
  * A metrics provider analyzes source code without executing it. Providers are

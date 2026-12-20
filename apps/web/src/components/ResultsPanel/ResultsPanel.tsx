@@ -1,4 +1,4 @@
-import type { CaseResult, RunResult } from '@ts-dojo/shared'
+import type { CaseResult, RunResult } from '@codojo/shared'
 import { useI18n } from '../../i18n'
 import { Spinner } from '../ui/Spinner/Spinner'
 import styles from './ResultsPanel.module.css'

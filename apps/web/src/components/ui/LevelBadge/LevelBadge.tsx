@@ -1,4 +1,4 @@
-import type { Level } from '@ts-dojo/shared'
+import type { Level } from '@codojo/shared'
 import { useI18n } from '../../../i18n'
 import styles from './LevelBadge.module.css'
 

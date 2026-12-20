@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import type { PuzzleDetail } from '@ts-dojo/shared'
+import type { PuzzleDetail } from '@codojo/shared'
 import { useI18n } from '../../i18n'
 import { renderMarkdown } from '../../lib/markdown'
 import {

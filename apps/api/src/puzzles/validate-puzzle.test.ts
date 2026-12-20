@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Puzzle, PuzzleRunResult } from '@ts-dojo/shared'
+import type { Puzzle, PuzzleRunResult } from '@codojo/shared'
 
 const mocks = vi.hoisted(() => ({ runPuzzle: vi.fn() }))
 vi.mock('./run-puzzle', () => ({ runPuzzle: mocks.runPuzzle }))

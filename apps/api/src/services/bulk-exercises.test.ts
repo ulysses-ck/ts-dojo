@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Exercise, ExerciseSummary } from '@ts-dojo/shared'
+import type { Exercise, ExerciseSummary } from '@codojo/shared'
 import { badRequest } from '../errors'
 import { importExercises, type BulkImportDependencies } from './bulk-exercises'
 

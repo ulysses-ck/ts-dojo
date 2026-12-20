@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { PuzzleDetail, PuzzleRecord, PuzzleRunResult, PuzzleSummary } from '@ts-dojo/shared'
+import type { PuzzleDetail, PuzzleRecord, PuzzleRunResult, PuzzleSummary } from '@codojo/shared'
 import { PistonError } from '../runner/piston'
 
 const mocks = vi.hoisted(() => ({

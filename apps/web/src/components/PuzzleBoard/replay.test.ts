@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { PuzzleRuntime, PuzzleTraceStep } from '@ts-dojo/shared'
+import type { PuzzleRuntime, PuzzleTraceStep } from '@codojo/shared'
 import { buildFrames, frameAt } from './replay'
 
 const runtime: PuzzleRuntime = {

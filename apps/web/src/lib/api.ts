@@ -11,7 +11,13 @@ import type {
   Submission,
   SubmissionPage,
   SubmissionTargetKind,
-} from '@ts-dojo/shared'
+} from '@codojo/shared'
+
+const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+
+function apiUrl(path: string): string {
+  return `${API_BASE_URL}${path}`
+}
 
 /** Error thrown by the API client, carrying the server's structured details. */
 export class ApiRequestError extends Error {
@@ -29,7 +35,7 @@ export class ApiRequestError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
   try {
-    response = await fetch(path, {
+    response = await fetch(apiUrl(path), {
       ...init,
       headers: {
         'content-type': 'application/json',
@@ -38,7 +44,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     })
   } catch (error) {
     throw new ApiRequestError(
-      'The local API is not reachable. Start it with "pnpm dev:api".',
+      'The API is not reachable. Start it locally with "pnpm dev:api" or check your connection.',
       0,
       [error instanceof Error ? error.message : String(error)],
     )
@@ -80,7 +86,7 @@ export function bulkCreateExercises(input: unknown): Promise<BulkExerciseResult>
   })
 }
 
-export const exerciseGuideUrl = '/api/exercise-guide'
+export const exerciseGuideUrl = apiUrl('/api/exercise-guide')
 
 export function deleteExercise(id: string): Promise<void> {
   return request<void>(`/api/exercises/${encodeURIComponent(id)}`, { method: 'DELETE' })
@@ -179,7 +185,7 @@ export function deletePuzzle(id: string): Promise<void> {
   return request<void>(`/api/puzzles/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
-export const puzzleGuideUrl = '/api/puzzle-guide'
+export const puzzleGuideUrl = apiUrl('/api/puzzle-guide')
 
 export function runPuzzleCode(id: string, code: string): Promise<PuzzleRunResult> {
   return request<PuzzleRunResult>(`/api/puzzles/${encodeURIComponent(id)}/run`, {

@@ -10,7 +10,7 @@ import type {
   ExerciseOrigin,
   ExerciseRecord,
   ExerciseSummary,
-} from '@ts-dojo/shared'
+} from '@codojo/shared'
 import { conflict } from '../errors'
 import { db } from './client'
 import {

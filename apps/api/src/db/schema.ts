@@ -25,7 +25,7 @@ import type {
   SubmissionStatus,
   SubmissionTargetKind,
   TestCase,
-} from '@ts-dojo/shared'
+} from '@codojo/shared'
 
 /**
  * Content lives in PostgreSQL. The JSON files under `exercises/` are only a

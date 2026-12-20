@@ -1,4 +1,4 @@
-import type { CaseResult, RunResult } from '@ts-dojo/shared'
+import type { CaseResult, RunResult } from '@codojo/shared'
 
 /**
  * Removes everything that would let a challenge submission read the tests

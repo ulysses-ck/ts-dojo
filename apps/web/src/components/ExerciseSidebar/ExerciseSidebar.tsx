@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import type { ExerciseSummary } from '@ts-dojo/shared'
+import type { ExerciseSummary } from '@codojo/shared'
 import { useI18n } from '../../i18n'
 import styles from './ExerciseSidebar.module.css'
 

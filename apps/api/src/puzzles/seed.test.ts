@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { parsePuzzle } from '@ts-dojo/shared'
+import { parsePuzzle } from '@codojo/shared'
 import { runPuzzleLocally } from './run-local'
 
 const DIRECTORY = fileURLToPath(new URL('../../../../puzzles/', import.meta.url))

@@ -1,6 +1,6 @@
 import { Elysia } from 'elysia'
-import { countPuzzleChecks, parsePuzzle } from '@ts-dojo/shared'
-import type { Puzzle } from '@ts-dojo/shared'
+import { countPuzzleChecks, parsePuzzle } from '@codojo/shared'
+import type { Puzzle } from '@codojo/shared'
 import {
   createPuzzle,
   deletePuzzle,

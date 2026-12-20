@@ -1,4 +1,4 @@
-import { EXERCISE_CATEGORIES, type ExerciseCategory, type ExerciseSummary } from '@ts-dojo/shared'
+import { EXERCISE_CATEGORIES, type ExerciseCategory, type ExerciseSummary } from '@codojo/shared'
 import { useI18n } from '../../i18n'
 import styles from './CategoryFilter.module.css'
 

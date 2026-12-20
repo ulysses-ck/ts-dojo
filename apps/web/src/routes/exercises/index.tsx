@@ -1,6 +1,6 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
-import type { ExerciseCategory, ExerciseSummary } from '@ts-dojo/shared'
+import type { ExerciseCategory, ExerciseSummary } from '@codojo/shared'
 import { CatalogHero } from '../../components/CatalogHero/CatalogHero'
 import { CategoryFilter } from '../../components/CategoryFilter/CategoryFilter'
 import { ImportExerciseDialog } from '../../components/ImportExerciseDialog/ImportExerciseDialog'

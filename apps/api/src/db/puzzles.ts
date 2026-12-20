@@ -5,8 +5,8 @@ import type {
   PuzzleOrigin,
   PuzzleRecord,
   PuzzleSummary,
-} from '@ts-dojo/shared'
-import { countPuzzleChecks, countPuzzleObjects } from '@ts-dojo/shared'
+} from '@codojo/shared'
+import { countPuzzleChecks, countPuzzleObjects } from '@codojo/shared'
 import { conflict } from '../errors'
 import { db } from './client'
 import {

@@ -7,7 +7,7 @@ import type {
   SubmissionStatus,
   SubmissionSummary,
   SubmissionTargetKind,
-} from '@ts-dojo/shared'
+} from '@codojo/shared'
 import { db } from './client'
 import { submissions, type SubmissionRow } from './schema'
 

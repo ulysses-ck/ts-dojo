@@ -1,6 +1,6 @@
 # Agent exercise guide
 
-This is the canonical guide for generating exercise JSON for ts.dojo. Always
+This is the canonical guide for generating exercise JSON for codojo. Always
 validate an exercise through the API before you call it done, and never edit
 PostgreSQL directly: the API runs the ingestion gate (reference solution and
 starter) that keeps broken content out of the catalog.
